@@ -1,0 +1,202 @@
+[
+  {
+    "id": "tacos",
+    "name": "Tacos"
+  },
+  {
+    "id": "wrap",
+    "name": "Wrap"
+  },
+  {
+    "id": "pita",
+    "name": "Pita"
+  },
+  {
+    "id": "burger",
+    "name": "Burger"
+  },
+  {
+    "id": "hot_dog",
+    "name": "Hot dog"
+  },
+  {
+    "id": "baguette",
+    "name": "Baguette"
+  },
+  {
+    "id": "club_sandwich",
+    "name": "Club sandwich"
+  },
+  {
+    "id": "toast",
+    "name": "Toast"
+  },
+  {
+    "id": "arepas",
+    "name": "Arepas"
+  },
+  {
+    "id": "quesadillas",
+    "name": "Quesadillas"
+  },
+  {
+    "id": "nachos",
+    "name": "Nachos"
+  },
+  {
+    "id": "enchiladas",
+    "name": "Enchiladas"
+  },
+  {
+    "id": "pizza",
+    "name": "Pizza"
+  },
+  {
+    "id": "lasagna",
+    "name": "Lasagna"
+  },
+  {
+    "id": "gratin",
+    "name": "Gratin"
+  },
+  {
+    "id": "quiche",
+    "name": "Quiche"
+  },
+  {
+    "id": "pancakes",
+    "name": "Pancakes"
+  },
+  {
+    "id": "crepes",
+    "name": "Crepes"
+  },
+  {
+    "id": "shakshuka",
+    "name": "Shakshuka"
+  },
+  {
+    "id": "egg_hash",
+    "name": "Egg hash"
+  },
+  {
+    "id": "roast_plate",
+    "name": "Roast plate"
+  },
+  {
+    "id": "chicken",
+    "name": "Chicken"
+  },
+  {
+    "id": "meatballs",
+    "name": "Meatballs"
+  },
+  {
+    "id": "salmon",
+    "name": "Salmon"
+  },
+  {
+    "id": "fish",
+    "name": "Fish"
+  },
+  {
+    "id": "fish_fingers",
+    "name": "Fish fingers"
+  },
+  {
+    "id": "cutlet",
+    "name": "Cutlet"
+  },
+  {
+    "id": "skewers",
+    "name": "Skewers"
+  },
+  {
+    "id": "loaded_fries",
+    "name": "Loaded fries"
+  },
+  {
+    "id": "baked_potato",
+    "name": "Baked potato"
+  },
+  {
+    "id": "fritters",
+    "name": "Fritters"
+  },
+  {
+    "id": "salad",
+    "name": "Salad"
+  },
+  {
+    "id": "grain_bowl",
+    "name": "Grain bowl"
+  },
+  {
+    "id": "curry",
+    "name": "Curry"
+  },
+  {
+    "id": "green_curry",
+    "name": "Green curry"
+  },
+  {
+    "id": "chili",
+    "name": "Chili"
+  },
+  {
+    "id": "stew",
+    "name": "Stew"
+  },
+  {
+    "id": "cream_soup",
+    "name": "Cream soup"
+  },
+  {
+    "id": "tomato_soup",
+    "name": "Tomato soup"
+  },
+  {
+    "id": "pasta",
+    "name": "Pasta"
+  },
+  {
+    "id": "spaghetti",
+    "name": "Spaghetti"
+  },
+  {
+    "id": "risotto",
+    "name": "Risotto"
+  },
+  {
+    "id": "noodles",
+    "name": "Noodles"
+  },
+  {
+    "id": "noodle_soup",
+    "name": "Noodle soup"
+  },
+  {
+    "id": "bibimbap",
+    "name": "Bibimbap"
+  },
+  {
+    "id": "rice_bowl",
+    "name": "Rice bowl"
+  },
+  {
+    "id": "stir_fry",
+    "name": "Stir fry"
+  },
+  {
+    "id": "dumplings",
+    "name": "Dumplings"
+  },
+  {
+    "id": "spring_rolls",
+    "name": "Spring rolls"
+  },
+  {
+    "id": "sushi",
+    "name": "Sushi"
+  }
+]

@@ -22,8 +22,10 @@ export function fillIllustrations(book,catalog){
   for(const s of book.meals.sections){
     for(const row of s.items){
       const illustration=byId.get(row.id)
-      if(!illustration||row.recipe?.illustration!==undefined)continue
+      const current=row.recipe?.illustration
+      if(!illustration||current===illustration||current==='')continue
       const installed=untouched(book.defaultMeals,s,row)
+      if(current!==undefined&&!installed)continue
       row.recipe={...row.recipe,illustration}
       if(installed)book.defaultMeals.owned.get(row.id).signature=fingerprint(row)
       count++

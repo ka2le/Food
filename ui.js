@@ -1,3 +1,4 @@
+import {artId} from './dish-art.js'
 import {family,ideas,illustrations,notebook,photoURL} from './library.js'
 import {duration} from './dinner.js'
 
@@ -114,9 +115,9 @@ export function tip(b,text){
   return b
 }
 export const iconButton=(name,text,click)=>tip(button(icon(name),click,'icon-btn'),text)
-export function photo(recipe,cls=''){
-  const url=photoURL(recipe?.photo)
-  const id=recipe?.illustration
+export const dishIcon=item=>dishImage(artId(item))
+export const mealImage=(item,cls)=>dishImage(artId(item),photoURL(item.recipe?.photo),cls)
+export function dishImage(id,url=null,cls=''){
   const art=illustrations.has(id)&&'art/dishes/'+id+'.webp'
   if(!url&&!art)return null
   const img=el('img','photo '+cls)
@@ -301,7 +302,7 @@ export function plate(row,detail,slot,open,reason='',image=true){
   const title=row.text
   let seed=17
   for(let i=0;i<row.id.length;i++)seed=(seed*31+row.id.charCodeAt(i))&0x7fffffff
-  const node=button([image&&photo(row.recipe),el('span','dish',title),detail&&small(detail),reason&&label(reason)],open,'plate slot'+slot)
+  const node=button([image&&dishIcon(row),el('span','dish',title),detail&&small(detail),reason&&label(reason)],open,'plate slot'+slot)
   const size=title.length<=9?54:title.length<=16?46:title.length<=28?38:31
   const word=title.split(/\s/).reduce((n,x)=>Math.max(n,x.length),1)
   node.style.setProperty('--title',size/16+'rem')

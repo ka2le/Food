@@ -1,6 +1,6 @@
 import {items,normalize,sectionFor} from './library.js'
 import {choose,eligible,guide,questions,efforts,difficulty,duration,record} from './dinner.js'
-import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,header,field,check,colored,portrait,icon,iconButton,photo,plate,swipe,ratingText,facts,notice} from './ui.js'
+import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,header,field,check,colored,portrait,icon,iconButton,dishIcon,mealImage,plate,swipe,ratingText,facts,notice} from './ui.js'
 import {quick,draggable,undoRemoval} from './lists.js'
 import './recipe.js'
 import './matcher.js'
@@ -28,7 +28,7 @@ function replace(item){
   ui.picks[ui.picks.findIndex(p=>p.row===item)]=next
   save(false);render()
 }
-// Measure the actual titles, photos and controls. Like Compose's FloatingTrio,
+// Measure the actual titles, illustrations and controls. Like Compose's FloatingTrio,
 // keep the staggered triangle until real text requires a taller table.
 let layoutObserver
 function arrange(table){
@@ -153,7 +153,7 @@ function recent(){
     return [title,batch.time&&label(date.toLocaleTimeString(undefined,{timeStyle:'short'})),
       box('batch',batch.ids.map(id=>{
         const item=map.get(id)
-        return colored(button([photo(item.recipe),flex(h(item.text)),small(duration(item.recipe?.minutes))],()=>open(item),'row entry'),sectionFor(book.meals,id))
+        return colored(button([dishIcon(item),flex(h(item.text)),small(duration(item.recipe?.minutes))],()=>open(item),'row entry'),sectionFor(book.meals,id))
       }))]
   }))]
 }
@@ -170,8 +170,12 @@ function pick(p){
   const top=()=>render({top:true})
   if(p.result){
     const item=p.result,r=item.recipe||{}
+    const image=mealImage(item,'hero')
+    if(image)image.onerror=()=>image.parentElement?.remove()
     return [header('Tonight'),el('h2','large-name center-title','We’re having'),
-      box('stars decision',plate(item,facts(ratingText(r),effort(r),r.health&&'Health '+r.health+'/5'),0,()=>open(item),r.favourite?'Favourite':'')),
+      box('stars decision',
+        image&&button(image,()=>open(item),'open-photo','Open '+item.text),
+        plate(item,facts(ratingText(r),effort(r),r.health&&'Health '+r.health+'/5'),0,()=>open(item),r.favourite?'Favourite':'',false)),
       box('bottom',action('Open recipe',()=>open(item)))]
   }
   const leave=()=>{if(p.step===1)back();else{p.step--;top()}}

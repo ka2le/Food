@@ -1,6 +1,5 @@
-import catalog from './art/dishes/catalog.json' with {type:'json'}
-
-export const illustrations=new Map(catalog.map(({id,name})=>[id,name]))
+import {illustrations} from './dish-art.js'
+export {illustrations}
 export const key = () => crypto.randomUUID()
 export const normalize = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g,' ')
 export const family = s => ['family','familjen'].includes(normalize(s.text))
@@ -120,6 +119,15 @@ function checkedRows(data,list,linked){
 }
 
 function mergeSections(list,incoming,data){
+  if(data.existingMeals==='updateIllustrations'){
+    const updates=new Map(incoming.flatMap(s=>s.items).map(row=>[row.id,row.recipe?.illustration]))
+    return list.sections.map(s=>({...s,items:s.items.map(row=>{
+      const current=row.recipe?.illustration,illustration=updates.get(row.id)
+      if(!illustrations.has(illustration)||current===illustration||current===''||
+        current!==undefined&&current!==data.previousIllustrations[row.id])return row
+      return {...row,recipe:{v:1,...row.recipe,illustration}}
+    })}))
+  }
   const template=notebook()[list.kind].sections
   if(incoming.length>=template.length && list.sections.length===template.length &&
     list.sections.every((s,i)=>s.items.length===0&&s.text===template[i].text&&s.role===template[i].role)) return incoming
@@ -192,7 +200,8 @@ export function preview(book,root,linked=false){
     const data=single?root:root[k],list=book[kind]
     assert(['meals','pantry'].includes(kind)&&object(data)&&(!('kind' in data)||data.kind===kind)&&(!('food' in data)||data.food===1),'Invalid list type or version.')
     assert(kind==='meals'||!('history' in data),'Pantry has no dinner history.')
-    assert(!('existingMeals' in data)||(kind==='meals'&&data.existingMeals==='fillHealth'&&!('history' in data)),'Invalid health pack.')
+    const artUpdate=!linked&&data.existingMeals==='updateIllustrations'&&object(data.previousIllustrations)
+    assert(!('existingMeals' in data)||(kind==='meals'&&(data.existingMeals==='fillHealth'||artUpdate)&&!('history' in data)),'Invalid Meals update.')
     const incoming=checkedRows(data,list,linked)
     const sections=mergeSections(list,incoming,data)
     // Omitted rows can contain structured clones of local photos. Only an incoming
@@ -212,6 +221,7 @@ export function preview(book,root,linked=false){
         const [group,original]=prev
         if(original.text!==row.text)changes.push(original.text+' → '+row.text)
         else if(group.id!==s.id)changes.push(row.text+' → '+s.text)
+        else if(artUpdate&&original.recipe?.illustration!==row.recipe?.illustration)changes.push(row.text+' · '+illustrations.get(row.recipe.illustration))
         else if(comparable(original)!==comparable(row)||sharedPhotos.has(row)&&row.recipe.photo!==original.recipe?.photo)changes.push(row.text+' · details changed')
         else continue
         rowChanges.set(row.id,'Updated')

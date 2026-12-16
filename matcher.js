@@ -1,6 +1,6 @@
 import {roomMeals,shareMeals} from './library.js'
 import {index,eligible} from './dinner.js'
-import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,selector,fmt,header,photo,plate,swipe,ratingText,facts} from './ui.js'
+import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,selector,fmt,header,mealImage,plate,swipe,ratingText,facts} from './ui.js'
 import {net,copy,copied} from './link.js'
 import {recipeText,sharedRecipe} from './recipe.js'
 
@@ -188,7 +188,7 @@ function matcher(p){
         const change=keyed(button(liked?'Discard':'Like',()=>vote(m,liked?'pass':'like'),liked?'':'green'),'change-'+m.row.id)
         change.setAttribute('aria-description',m.row.text)
         return box('row tear',
-          button([photo(m.r),flex(h(m.row.text),small(details(m)),p.review==='Likes'&&round.matches?.includes(m.row.id)&&label('You both liked this'))],()=>show(m),'flex row entry'),
+          button([mealImage(m.row),flex(h(m.row.text),small(details(m)),p.review==='Likes'&&round.matches?.includes(m.row.id)&&label('You both liked this'))],()=>show(m),'flex row entry'),
           !expired&&change)
       }),box('bottom',button(!left||expired?'Back to round':'Back to swiping',close)))
     }
@@ -202,7 +202,7 @@ function matcher(p){
         button(lists.Likes.length?'Review likes':'Review discards',()=>review(lists.Likes.length?'Likes':'Discards')))
     }
     const {row:item,r}=current
-    const image=photo(r,'hero')
+    const image=mealImage(item,'hero')
     const card=box('match-card'+(suggestion?' stars':'')+(!image&&!r.ingredients&&!r.steps?' middle':''),
       suggestion&&el('h2','large-name','You both liked'),
       image&&button(image,()=>show(current),'open-photo','Open '+item.text),

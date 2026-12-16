@@ -2,7 +2,7 @@ import {FoodConnection,RELAY,SITE} from './connection.js'
 import {mealLink,unpackMeals} from './meal-link.js'
 import {initializeMeals,upgradeIllustrations} from './defaults.js'
 import {items,preview,parseBackup,backup,shareMeals} from './library.js'
-import {ui,book,page,save,load,render,go,start,back,el,box,row,flex,small,label,h,header,sectionTitle,button,action,icon,field,fmt,focus,photo,facts,ratingText} from './ui.js'
+import {ui,book,page,save,load,render,go,start,back,el,box,row,flex,small,label,h,header,sectionTitle,button,action,icon,field,fmt,focus,dishIcon,facts,ratingText} from './ui.js'
 
 export const net=new FoodConnection()
 ui.hasAccess=()=>net.hasAccess
@@ -210,7 +210,7 @@ function reviewTransfer(p){
     function entry(s,item){
       if(!meals)return box('tear',item.text)
       const detail=facts(!allNew&&plan.rowChanges.get(item.id),item.meta?.disabled&&'Archived',ratingText(item.recipe||{}))
-      const node=button([photo(item.recipe),flex(h(item.text),detail&&small(detail)),el('span','arrow')],()=>{
+      const node=button([dishIcon(item),flex(h(item.text),detail&&small(detail)),el('span','arrow')],()=>{
         p.inspected=item
         go('previewRecipe',{s,item})
       },'row entry tear')

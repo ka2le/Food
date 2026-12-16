@@ -1,6 +1,7 @@
+import {artId,matchesArt} from './dish-art.js'
 import {illustrations,key,sectionFor,normalize,compress} from './library.js'
 import {efforts,ratings,health,difficulty,minimum,score,duration,lines,rate,review} from './dinner.js'
-import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,sectionTitle,button,action,chip,header,photo,field,focus,check,colored,portrait,iconButton,facts,ratingText,tip} from './ui.js'
+import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,sectionTitle,button,action,chip,header,mealImage,dishIcon,dishImage,field,focus,check,colored,portrait,iconButton,facts,ratingText,tip} from './ui.js'
 import {quick,remove,undoRemoval} from './lists.js'
 
 // Matcher rooms and import previews contain a snapshot, separate from the editable notebook.
@@ -13,7 +14,7 @@ export function recipeText(r={}){
     steps&&[sectionTitle('bowl','Method'),el('div','lines',steps)])
 }
 export function sharedRecipe(s,item){
-  const r=item.recipe||{},level=difficulty(r),image=photo(r,'cover')
+  const r=item.recipe||{},level=difficulty(r),image=mealImage(item,'cover')
   const attributes=facts(r.complexity&&'Complexity '+r.complexity+'/5',level&&efforts[level],
     r.health&&'Health '+r.health+'/5',r.tags)
   if(image)image.onerror=()=>image.remove()
@@ -24,9 +25,9 @@ export function sharedRecipe(s,item){
 ui.pages.previewRecipe=p=>[header('Recipe'),sharedRecipe(p.s,p.item)]
 
 function illustration({item}){
-  const selected=item.recipe?.illustration
+  const selected=artId(item)
   function choose(id){
-    if(id!==selected){
+    if(id!==item.recipe?.illustration){
       item.recipe??={}
       item.recipe.illustration=id
       save()
@@ -34,18 +35,19 @@ function illustration({item}){
     back()
   }
   const options=Array.from(illustrations,([id,name])=>{
-    const option=button([photo({illustration:id}),name],()=>choose(id),'',name)
+    const option=button([dishImage(id),name],()=>choose(id),'',name)
+    option.dataset.dish=id
     option.setAttribute('aria-pressed',selected===id)
     return option
   })
   const empty=small('No illustrations found.')
   empty.hidden=true
   const search=field('Find an illustration','',value=>{
-    options.forEach(option=>option.hidden=!normalize(option.textContent).includes(normalize(value)))
+    options.forEach(option=>option.hidden=!matchesArt(option.dataset.dish,value))
     empty.hidden=options.some(option=>!option.hidden)
   },{type:'search'})
   return [header('Illustration',button('None',()=>choose(''))),
-    box('stack',search,item.recipe?.photo instanceof Blob&&small('Your photo appears first. Remove it to show the illustration.'),
+    box('stack',search,
       empty,box('illustration-grid',options))]
 }
 
@@ -75,7 +77,16 @@ function recipe(p){
   }
   const time=(k,text)=>visible(k)&&el('label','flex timing',label(text),editor(k,text,false,'transparent'),
     k==='minutes'&&+r.minutes>=60&&small(duration(r.minutes)))
-  const title=field('Meal name',item.text,v=>{if(v.trim()){item.text=v;save()}},{multi:true,cls:'transparent large-name'})
+  const title=field('Meal name',item.text,v=>{
+    if(!v.trim())return
+    const before=artId(item)
+    item.text=v;save()
+    if(picture&&artId(item)!==before){
+      picture.querySelector('img')?.remove()
+      picture.prepend(dishIcon(item))
+      picture.setAttribute('aria-description',illustrations.get(artId(item)))
+    }
+  },{multi:true,cls:'transparent large-name'})
   title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();title.blur()}}
   title.onblur=()=>{title.value=item.text}
   const move=s=>{
@@ -84,8 +95,8 @@ function recipe(p){
   }
   const selectArt=()=>go('illustration',{item})
   const hasPhoto=r.photo instanceof Blob
-  const artwork=illustrations.get(r.illustration)
-  const picture=artwork?tip(button([photo({illustration:r.illustration}),el('span','','✎')],selectArt,'edit-dish'),'Change illustration'):null
+  const artwork=illustrations.get(artId(item))
+  const picture=artwork?tip(button([dishIcon(item),el('span','','✎')],selectArt,'edit-dish'),'Change illustration'):null
   picture?.setAttribute('aria-description',artwork)
   const heading=colored(box('recipe-heading',row(portrait(source),flex(label(source.text)),
     book.meals.sections.length>1&&button(p.open==='move'?'Cancel':'Move',()=>toggle('move'))),
@@ -131,14 +142,14 @@ function recipe(p){
     visible('tags')&&[label('Tags'),editor('tags','Separate tags with commas')],file,
     box('chips',Object.entries(additions).filter(([k])=>!visible(k)).map(([k,name])=>button('+ '+name,()=>{
       p.fields.add(k);p.focus=k;render()
-    }))),
-    p.photoError&&box('error',p.photoError),
-    r.photo&&[hasPhoto?photo(r,'cover'):small('Photo unavailable on this device. Choose it again.'),
-      row(button('Change photo',()=>file.click()),button('Remove photo',()=>update({photo:''})))])
+    }))))
   const origin=ui.path.at(-2)?.name
   const returnLabel={meals:'Meals',dinner:'Dinner',recent:'History'}[origin]||'Back'
   return [header('',iconButton(r.favourite?'heart':'heart_outline',r.favourite?'Remove from favourites':'Mark as favourite',()=>setRating(4)),false,returnLabel),
-    heading,controls,box('recipe-grid',ingredients,details),el('hr'),button('Remove meal',()=>{remove(source.items,item);back()},'muted')]
+    heading,controls,p.photoError&&box('error',p.photoError),
+    r.photo&&box('stack',hasPhoto?mealImage(item,'cover'):small('Photo unavailable on this device. Choose it again.'),
+      row(button('Change photo',()=>file.click()),button('Remove photo',()=>update({photo:''})))),
+    box('recipe-grid',ingredients,details),el('hr'),button('Remove meal',()=>{remove(source.items,item);back()},'muted')]
 }
 function addShopping(text){
   book.shopping.push({id:key(),text,checked:false})
@@ -152,7 +163,7 @@ function reviewShopping(p){
     ui.path.at(-2).receipt='Added '+count+' to Shopping'
     save(false);back()
   }
-  return [header('Shopping list',button('Cancel',back)),box('panel row',photo(p.item.recipe),flex(h(p.item.text))),
+  return [header('Shopping list',button('Cancel',back)),box('panel row',dishIcon(p.item),flex(h(p.item.text))),
     box('review-list',p.choices.map(c=>box('tear',c.exists?box('',c.text,small(c.hint)):
       check(c.text,c.selected,on=>{c.selected=on;render()},c.hint)))),
     box('bottom',selected.size?action('Add '+selected.size+' to Shopping',submit):small(p.choices.every(c=>c.exists)?'Already on the list':'Choose ingredients to add.'))]

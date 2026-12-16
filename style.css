@@ -237,6 +237,10 @@ summary{padding:12px 0;color:var(--tomato);cursor:pointer}
 .open-photo{width:100%;padding:0;line-height:0}
 .hero{width:100%;height:clamp(140px,calc(100dvh - 416px),620px);border-radius:24px}
 .stars .hero{height:32dvh}
+.decision .open-photo{max-width:560px}
+.decision .hero{height:clamp(156px,42dvh,440px)}
+.decision .open-photo + .plate{margin-top:-12px}
+.decision .open-photo:has(.illustration) + .plate{margin-top:0}
 .open-photo + .plate{margin-top:-36px}
 .open-photo:has(.illustration) + .plate{margin-top:-10px}
 .reading{width:100%;padding:12px 4px;gap:7px}

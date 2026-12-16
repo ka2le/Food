@@ -1,11 +1,18 @@
 import {items,roomMeals} from './library.js'
 import defaults from './recipes-v1.json' with {type:'json'}
+import updatedArt from './default-art.json' with {type:'json'}
 import {addDefaults,clearDefaults,defaultCounts,fillIllustrations} from './default-meals.js'
 import {ui,book,page,save,render,header,row,box,button,action,small,label,fmt,flex} from './ui.js'
 
 let catalog
 async function recipes(){
-  if(!catalog)catalog=roomMeals(defaults)
+  // Keep the original v1 snapshot immutable for existing shared links.
+  if(!catalog){
+    catalog=roomMeals(defaults)
+    for(const row of items(catalog)){
+      if(updatedArt[row.id])row.recipe.illustration=updatedArt[row.id]
+    }
+  }
   return catalog
 }
 

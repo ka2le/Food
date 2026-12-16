@@ -1,202 +1,127 @@
 [
-  {
-    "id": "tacos",
-    "name": "Tacos"
-  },
-  {
-    "id": "wrap",
-    "name": "Wrap"
-  },
-  {
-    "id": "pita",
-    "name": "Pita"
-  },
-  {
-    "id": "burger",
-    "name": "Burger"
-  },
-  {
-    "id": "hot_dog",
-    "name": "Hot dog"
-  },
-  {
-    "id": "baguette",
-    "name": "Baguette"
-  },
-  {
-    "id": "club_sandwich",
-    "name": "Club sandwich"
-  },
-  {
-    "id": "toast",
-    "name": "Toast"
-  },
-  {
-    "id": "arepas",
-    "name": "Arepas"
-  },
-  {
-    "id": "quesadillas",
-    "name": "Quesadillas"
-  },
-  {
-    "id": "nachos",
-    "name": "Nachos"
-  },
-  {
-    "id": "enchiladas",
-    "name": "Enchiladas"
-  },
-  {
-    "id": "pizza",
-    "name": "Pizza"
-  },
-  {
-    "id": "lasagna",
-    "name": "Lasagna"
-  },
-  {
-    "id": "gratin",
-    "name": "Gratin"
-  },
-  {
-    "id": "quiche",
-    "name": "Quiche"
-  },
-  {
-    "id": "pancakes",
-    "name": "Pancakes"
-  },
-  {
-    "id": "crepes",
-    "name": "Crepes"
-  },
-  {
-    "id": "shakshuka",
-    "name": "Shakshuka"
-  },
-  {
-    "id": "egg_hash",
-    "name": "Egg hash"
-  },
-  {
-    "id": "roast_plate",
-    "name": "Roast plate"
-  },
-  {
-    "id": "chicken",
-    "name": "Chicken"
-  },
-  {
-    "id": "meatballs",
-    "name": "Meatballs"
-  },
-  {
-    "id": "salmon",
-    "name": "Salmon"
-  },
-  {
-    "id": "fish",
-    "name": "Fish"
-  },
-  {
-    "id": "fish_fingers",
-    "name": "Fish fingers"
-  },
-  {
-    "id": "cutlet",
-    "name": "Cutlet"
-  },
-  {
-    "id": "skewers",
-    "name": "Skewers"
-  },
-  {
-    "id": "loaded_fries",
-    "name": "Loaded fries"
-  },
-  {
-    "id": "baked_potato",
-    "name": "Baked potato"
-  },
-  {
-    "id": "fritters",
-    "name": "Fritters"
-  },
-  {
-    "id": "salad",
-    "name": "Salad"
-  },
-  {
-    "id": "grain_bowl",
-    "name": "Grain bowl"
-  },
-  {
-    "id": "curry",
-    "name": "Curry"
-  },
-  {
-    "id": "green_curry",
-    "name": "Green curry"
-  },
-  {
-    "id": "chili",
-    "name": "Chili"
-  },
-  {
-    "id": "stew",
-    "name": "Stew"
-  },
-  {
-    "id": "cream_soup",
-    "name": "Cream soup"
-  },
-  {
-    "id": "tomato_soup",
-    "name": "Tomato soup"
-  },
-  {
-    "id": "pasta",
-    "name": "Pasta"
-  },
-  {
-    "id": "spaghetti",
-    "name": "Spaghetti"
-  },
-  {
-    "id": "risotto",
-    "name": "Risotto"
-  },
-  {
-    "id": "noodles",
-    "name": "Noodles"
-  },
-  {
-    "id": "noodle_soup",
-    "name": "Noodle soup"
-  },
-  {
-    "id": "bibimbap",
-    "name": "Bibimbap"
-  },
-  {
-    "id": "rice_bowl",
-    "name": "Rice bowl"
-  },
-  {
-    "id": "stir_fry",
-    "name": "Stir fry"
-  },
-  {
-    "id": "dumplings",
-    "name": "Dumplings"
-  },
-  {
-    "id": "spring_rolls",
-    "name": "Spring rolls"
-  },
-  {
-    "id": "sushi",
-    "name": "Sushi"
-  }
+  {"id":"tacos","name":"Tacos","aliases":["taco","kycklingtacos","fisktacos","chicken tinga"]},
+  {"id":"wrap","name":"Wrap","aliases":["burrito","burritos","wraps","fajita","fajitas","kycklingwrap","shawarma","durum","kebabroll","kebabrulle"]},
+  {"id":"pita","name":"Pita","aliases":["gyros","pitabröd","kebab","seitankebab","döner","doner kebab"]},
+  {"id":"burger","name":"Burger","aliases":["hamburger","hamburgare","burgare","cheeseburger","burgers","halloumiburgare","kikärtsburgare","portabelloburgare","veggieburger"]},
+  {"id":"hot_dog","name":"Hot dog","aliases":["korv med bröd","hotdog","hot dogs","sausage","korv"]},
+  {"id":"baguette","name":"Baguette","aliases":["banh mi","sub","panini","capresepanini"]},
+  {"id":"club_sandwich","name":"Club sandwich","aliases":["sandwich","sandwiches","blt","macka","smörgås","croque monsieur","grilled cheese","toastie"]},
+  {"id":"toast","name":"Toast","aliases":["avocado toast","varma mackor","smørrebrød","french toast"]},
+  {"id":"arepas","name":"Arepas","aliases":["arepa","pupusas","pupusa"]},
+  {"id":"quesadillas","name":"Quesadillas","aliases":["quesadilla"]},
+  {"id":"nachos","name":"Nachos","aliases":["chilaquiles","tortilla chips"]},
+  {"id":"enchiladas","name":"Enchiladas","aliases":["enchilada","cannelloni"]},
+  {"id":"pizza","name":"Pizza","aliases":["margherita","tortillapizza","pepperoni","flatbread pizza","lahmacun","pide"]},
+  {"id":"lasagna","name":"Lasagna","aliases":["lasagne","moussaka"]},
+  {"id":"gratin","name":"Gratin","aliases":["gratäng","casserole","tacosgratäng","potatisgratäng","blomkålsgratäng","flygande jakob","kålpudding","shepherd s pie","cottage pie","bobotie","pasta bake"]},
+  {"id":"quiche","name":"Quiche","aliases":["paj","broccolipaj","ostpaj"]},
+  {"id":"pancakes","name":"Pancakes","aliases":["pancake","plättar"]},
+  {"id":"crepes","name":"Crêpes","aliases":["crepe","galette","pannkakor","pannkaka"]},
+  {"id":"shakshuka","name":"Shakshuka","aliases":["menemen","shakshouka"]},
+  {"id":"egg_hash","name":"Egg hash","aliases":["pytt i panna","pyttipanna","hash"]},
+  {"id":"roast_plate","name":"Roast plate","aliases":["steak","beef","roast","biff","biffar","schweizerbiff","bifteki","fläsk","fläskfilé","grill","barbecue","bbq","brisket","chops","pork","lamb","haggis","nyama choma","hangi"]},
+  {"id":"chicken","name":"Chicken","aliases":["kyckling","ugnskyckling","roast chicken","grilled chicken","jerk chicken","tandoori chicken","yassa chicken","huli huli chicken","peking duck","mole poblano","duck"]},
+  {"id":"meatballs","name":"Meatballs","aliases":["meatball","köttbullar","köttbulle","kofta"]},
+  {"id":"salmon","name":"Salmon","aliases":["lax","teriyakilax","gravlax","gravad lax"]},
+  {"id":"fish","name":"Fish","aliases":["fisk","torsk","cod","trout","tilapia","tuna","tonfisk","thieboudienne"]},
+  {"id":"fish_fingers","name":"Fish fingers","aliases":["fish sticks","fiskpinnar"]},
+  {"id":"cutlet","name":"Cutlet","aliases":["schnitzel","wienerschnitzel","milanesa","cordon bleu"]},
+  {"id":"skewers","name":"Skewers","aliases":["skewer","spett","tofuspett","kycklingspett","fläsksouvlaki","souvlaki","satay","yakitori","suya","shish kebab","kebabs"]},
+  {"id":"loaded_fries","name":"Loaded fries","aliases":["fries","pommes","pommesbowl","kebabtallrik","poutine","chips"]},
+  {"id":"baked_potato","name":"Baked potato","aliases":["bakad potatis","jacket potato"]},
+  {"id":"fritters","name":"Fritters","aliases":["fritter","kikärtsfritters","fish cakes","hash browns"]},
+  {"id":"salad","name":"Salad","aliases":["salads","sallad","sallader","caesarsallad","potatissallad","tabbouleh","fattoush","gado gado","coleslaw","sukuma wiki","sauerkraut","caprese"]},
+  {"id":"grain_bowl","name":"Grain bowl","aliases":["bulgur","couscous","quinoa","buddha bowl","upma","poha","koshari"]},
+  {"id":"curry","name":"Curry","aliases":["chicken tikka masala","tikka masala","butter chicken","rogan josh","vindaloo","chana masala","aloo gobi","rajma","beef rendang","rendang","korma","kormatofu","paneer","tikka","masala","karri"]},
+  {"id":"green_curry","name":"Green curry","aliases":["grön curry","palak paneer","saag paneer","ghormeh sabzi","ndole","efo riro"]},
+  {"id":"chili","name":"Chili","aliases":["chilli","chili con carne","chili sin carne","bönsoppa","ful medames","feijoada"]},
+  {"id":"stew","name":"Stew","aliases":["gryta","gryta med ris","kebabgryta","kikärtsgryta","kalops","gulasch","gulaschsoppa","goulash","coq au vin","beef bourguignon","chicken paprikash","fesenjan","haleem","nihari","kimchi jjigae","egusi soup","mafe","kedjenou","githeri","harira","gumbo","pozole","ropa vieja","beans","bean soup","irish stew"]},
+  {"id":"cream_soup","name":"Cream soup","aliases":["soup","soppa","fisksoppa","ärtsoppa","purjolökssoppa","potatissoppa","broccolisoppa","clam chowder","chowder","tom kha"]},
+  {"id":"tomato_soup","name":"Tomato soup","aliases":["tomatsoppa","gazpacho","borscht","minestrone","tom yum"]},
+  {"id":"pasta","name":"Pasta","aliases":["penne","rigatoni","makaroner","macaroni","fusilli","tagliatelle","fettuccine","alfredo","fetapasta","fetaostpasta","risoni","orzo","linguine","pesto"]},
+  {"id":"spaghetti","name":"Spaghetti","aliases":["spagetti","bolognese","köttfärssås","spaghetti bolognese","spaghetti and meatballs"]},
+  {"id":"risotto","name":"Risotto","aliases":["svamprisotto"]},
+  {"id":"noodles","name":"Noodles","aliases":["noodle","nudlar","risnudlar","äggnudlar","dandan","pad thai","pad see ew","udon","soba","chow mein","lo mein","japchae","yakisoba","dan dan","laksa noodles"]},
+  {"id":"noodle_soup","name":"Noodle soup","aliases":["ramen","misoramen","nudelsoppa","laksa","tonkotsu"]},
+  {"id":"bibimbap","name":"Bibimbap","aliases":["loco moco"]},
+  {"id":"rice_bowl","name":"Rice bowl","aliases":["rice","ris","poke","pokebowl","poke bowl","burrito bowl","burritobowl","donburi","teriyaki","rice and beans","waakye","gallo pinto"]},
+  {"id":"stir_fry","name":"Stir fry","aliases":["wok","köttfärswok","kung pao","kung pao chicken","bulgogi","kottu roti","tibs","poulet dg","lomo saltado","tofu","stir fried"]},
+  {"id":"dumplings","name":"Dumplings","aliases":["dumpling","gyoza","pierogi","jiaozi","momo","wonton","potstickers","mandu","pelmeni"]},
+  {"id":"spring_rolls","name":"Spring rolls","aliases":["spring roll","vårrullar","vårrulle","summer rolls","fresh rolls","lumpia"]},
+  {"id":"sushi","name":"Sushi","aliases":["maki","nigiri","kimbap","gimbap"]},
+  {"id":"onigiri","name":"Onigiri","aliases":["rice ball","rice balls"]},
+  {"id":"bao","name":"Bao","aliases":["baozi","steamed buns","bao buns","xiaolongbao","soup dumplings"]},
+  {"id":"fried_rice","name":"Fried rice","aliases":["stekt ris","nasi goreng","jollof rice","jambalaya","mujadara","khichdi"]},
+  {"id":"paella","name":"Paella","aliases":["seafood rice"]},
+  {"id":"cauliflower","name":"Cauliflower","aliases":["blomkål","buffaloblomkål","cauliflower wings"]},
+  {"id":"hummus","name":"Hummus","aliases":["houmous","baba ganoush","dip","shiro"]},
+  {"id":"potatoes","name":"Roast potatoes","aliases":["patatas bravas","potatoes","potatis","sötpotatis","roasted potatoes","rostad potatis","klyftpotatis"]},
+  {"id":"banchan","name":"Banchan","aliases":["korean sides","side dishes"]},
+  {"id":"gnocchi","name":"Gnocchi","aliases":["potato dumplings"]},
+  {"id":"kniddelen","name":"Kniddelen","aliases":["spaetzle","spätzle"]},
+  {"id":"mapo","name":"Mapo tofu","aliases":["mapo","ma po tofu"]},
+  {"id":"pho","name":"Phở","aliases":["pho bo","pho ga"]},
+  {"id":"onion_soup","name":"Onion soup","aliases":["löksoppa","french onion soup"]},
+  {"id":"dal","name":"Dal","aliases":["dahl","daal","linsdal","linsgryta","dal tadka","dal makhani","misir wat","lentils"]},
+  {"id":"stroganoff","name":"Stroganoff","aliases":["korvstroganoff","stroganov"]},
+  {"id":"noodle_salad","name":"Noodle salad","aliases":["nudelsallad"]},
+  {"id":"okonomiyaki","name":"Okonomiyaki","aliases":["japanese pancake","uttapam"]},
+  {"id":"tostadas","name":"Tostadas","aliases":["tostada"]},
+  {"id":"potato_pancakes","name":"Potato pancakes","aliases":["raggmunk","raggmunkar","latkes","potato pancake"]},
+  {"id":"tortilla","name":"Spanish tortilla","aliases":["tortilla espanola","potatistortilla","tortilla de patatas"]},
+  {"id":"katsu","name":"Katsu","aliases":["tonkatsu","katsu curry","chicken katsu","katsudon","tonkatsusås"]},
+  {"id":"tempura","name":"Tempura","aliases":["ebi tempura"]},
+  {"id":"pakora","name":"Pakora","aliases":["pakoras","bhaji","onion bhaji"]},
+  {"id":"carbonara","name":"Carbonara","aliases":["spaghetti carbonara"]},
+  {"id":"omelette","name":"Omelette","aliases":["omelet","omelett","frittata","scrambled eggs","äggröra"]},
+  {"id":"eggs","name":"Fried eggs","aliases":["egg","eggs","ägg","stekt ägg","sunny side up"]},
+  {"id":"yogurt","name":"Yogurt","aliases":["yoghurt","granola","muesli","müsli","fil","skyr","smoothie bowl"]},
+  {"id":"smoothie","name":"Smoothie","aliases":["milkshake","juice","shake"]},
+  {"id":"ravioli","name":"Ravioli","aliases":["tortellini","tortelloni"]},
+  {"id":"polenta","name":"Polenta","aliases":["grits","mash","mashed potatoes","potatismos"]},
+  {"id":"bruschetta","name":"Bruschetta","aliases":["crostini"]},
+  {"id":"tiramisu","name":"Tiramisu"},
+  {"id":"fish_chips","name":"Fish and chips","aliases":["fish chips","fish n chips"]},
+  {"id":"breakfast","name":"Full breakfast","aliases":["breakfast","full english breakfast","fry up","bacon and eggs","frukost"]},
+  {"id":"pastry","name":"Empanadas","aliases":["empanada","pastry","pasty","hand pie","spanakopita","sausage rolls"]},
+  {"id":"baklava","name":"Baklava","aliases":["kunafa"]},
+  {"id":"falafel","name":"Falafel","aliases":["falafels","kibbeh","akara"]},
+  {"id":"dolma","name":"Dolma","aliases":["dolmas","stuffed grape leaves","cabbage rolls","kåldolmar","palusami"]},
+  {"id":"flatbread","name":"Flatbread","aliases":["naan","paratha","roti","chapati","bread","bröd"]},
+  {"id":"biryani","name":"Biryani","aliases":["pilau","pilaf","pulao","mansaf","maqluba","kabsa","tahdig","sabzi polo"]},
+  {"id":"samosas","name":"Samosas","aliases":["samosa","sambusa"]},
+  {"id":"dosa","name":"Dosa","aliases":["masala dosa"]},
+  {"id":"idli","name":"Idli","aliases":["idly"]},
+  {"id":"doughnuts","name":"Doughnuts","aliases":["doughnut","donut","donuts","vada","medu vada","munkar"]},
+  {"id":"gulab_jamun","name":"Gulab jamun","aliases":["jamun"]},
+  {"id":"sashimi","name":"Sashimi"},
+  {"id":"takoyaki","name":"Takoyaki"},
+  {"id":"kimchi","name":"Kimchi"},
+  {"id":"tteokbokki","name":"Tteokbokki","aliases":["spicy rice cakes"]},
+  {"id":"porridge","name":"Porridge","aliases":["congee","gröt","havregrynsgröt","oatmeal","oats","overnight oats","risgrynsgröt","rice pudding"]},
+  {"id":"hot_pot","name":"Hot pot","aliases":["hotpot","shabu shabu","fondue"]},
+  {"id":"fufu","name":"Fufu","aliases":["ugali","moi moi"]},
+  {"id":"injera","name":"Injera","aliases":["doro wat","ethiopian platter"]},
+  {"id":"tagine","name":"Tagine","aliases":["tajine"]},
+  {"id":"mac_cheese","name":"Mac and cheese","aliases":["macaroni and cheese","mac cheese","mac n cheese","macaroni cheese"]},
+  {"id":"ribs","name":"Ribs","aliases":["barbecue ribs","spare ribs","revbensspjäll"]},
+  {"id":"wings","name":"Wings","aliases":["chicken wings","buffalo wings","kycklingvingar","fried chicken"]},
+  {"id":"eggs_benedict","name":"Eggs Benedict","aliases":["poached eggs"]},
+  {"id":"fruit_pie","name":"Fruit pie","aliases":["apple pie","äppelpaj","berry pie","pumpkin pie","crumble","tart","pastel de nata"]},
+  {"id":"tamales","name":"Tamales","aliases":["tamal"]},
+  {"id":"ceviche","name":"Ceviche","aliases":["kokoda"]},
+  {"id":"meat_pie","name":"Meat pie","aliases":["tourtiere","pot pie","pie","köttpaj","australian meat pie"]},
+  {"id":"cake","name":"Cake","aliases":["cheesecake","chocolate cake","carrot cake","kladdkaka","tårta","kaka","brownie","brownies","pavlova","lamingtons","malva pudding","cornbread"]},
+  {"id":"waffles","name":"Waffles","aliases":["waffle","våfflor","våffla"]},
+  {"id":"ice_cream","name":"Ice cream","aliases":["gelato","glass","sorbet","sundae"]},
+  {"id":"fruit","name":"Fruit","aliases":["fruit salad","frukt","fruktsallad","berries"]},
+  {"id":"croissant","name":"Croissant","aliases":["croissants","pain au chocolat"]},
+  {"id":"bagel","name":"Bagel","aliases":["bagels"]},
+  {"id":"pav_bhaji","name":"Pav bhaji"},
+  {"id":"bunny_chow","name":"Bunny chow"},
+  {"id":"pani_puri","name":"Pani puri"},
+  {"id":"chole","name":"Chole bhature","aliases":["chole","bhatura"]},
+  {"id":"miso","name":"Miso soup","aliases":["misosoppa"]},
+  {"id":"ratatouille","name":"Ratatouille","aliases":["vegetable bake","grönsaksgratäng"]},
+  {"id":"cloche","name":"Chef’s choice","aliases":["covered dish"]}
 ]

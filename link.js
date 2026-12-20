@@ -1,12 +1,18 @@
-import {FoodConnection,RELAY,SITE} from './connection.js'
+import {FoodConnection,RELAY,SITE,serverLink} from './connection.js'
 import {mealLink,unpackMeals} from './meal-link.js'
-import {initializeMeals,upgradeIllustrations} from './defaults.js'
+import {initializeMeals,upgradeIllustrations,defaultRecipes} from './defaults.js'
 import {items,preview,parseBackup,backup,shareMeals} from './library.js'
 import {ui,book,page,save,load,render,go,start,back,el,box,row,flex,small,label,h,header,sectionTitle,button,action,icon,field,fmt,focus,dishIcon,facts,ratingText} from './ui.js'
 
 export const net=new FoodConnection()
 ui.hasAccess=()=>net.hasAccess
 function error(text){return text&&box('error',text)}
+function ownServer(){
+  const guide=el('a','android','Cloudflare setup guide')
+  guide.href='cloudflare.html'
+  return el('details','',el('summary','','Use my own Cloudflare'),box('stack',
+    small('Deploy Food, then paste your private setup link above. Each server has its own meals and room history in this browser. Never paste an API token.'),guide))
+}
 function pasteLink(p,matcherOnly=false){
   let input
   const report=box('error')
@@ -22,7 +28,15 @@ function pasteLink(p,matcherOnly=false){
       location.hash=text.slice(net.site.length)
       return
     }
-    const code=net.parseLink(input.value)
+    const code=net.parseLink(text)
+    const other=!code&&serverLink(text)
+    if(other&&other.origin!==net.origin&&(!matcherOnly||!other.hash.startsWith('#food=l_'))){
+      const visit=el('a','android','Open '+other.hostname)
+      visit.href=other.href
+      visit.rel='noreferrer'
+      report.replaceChildren(box('stack',small('Only open a server you trust. Your current notebook stays here.'),visit))
+      return
+    }
     if(matcherOnly&&(!code||code.startsWith('l_'))){
       report.textContent='Paste a Food invitation or a Dinner Matcher link.'
       focus(input)
@@ -44,7 +58,7 @@ function matcherAccess(p){
   return [header('Dinner Matcher'),box('stack',
     sectionTitle('heart','Match with someone'),
     'You’ll need an invitation to match together. Ask someone with access to send you a Food invitation or a Dinner Matcher link.',
-    pasteLink(p,true),el('hr'),h('Pick on your own'),
+    pasteLink(p,true),ownServer(),el('hr'),h('Pick on your own'),
     small('Swipe now and invite someone later. Your choices stay in this browser.'),
     action('Start solo',()=>go('matcher')))]
 }
@@ -55,14 +69,15 @@ function join(p){
   if(/Android/i.test(navigator.userAgent)&&p.code){
     android=el('a','android','Open in Food app')
     const fallback=encodeURIComponent(net.link(p.code))
-    android.href='intent://join/#food='+p.code+'#Intent;scheme=foodapp;package=dev.kalle.food;S.browser_fallback_url='+fallback+';end'
+    android.href='intent://join/'+net.androidRoute+'#food='+p.code+'#Intent;scheme=foodapp;package=dev.kalle.food;S.browser_fallback_url='+fallback+';end'
   }
   return box('gate stack',icon(info?.kind==='room'?'heart':'bowl','large'),
     el('h1','',title||'Open Food'),info?.mealCount&&info.mealCount>0?label(fmt(info.mealCount,'meal')):null,
-    info&&small(info.kind==='room'?'Swipe on your own time. Only meals you both like are revealed.':
+    info&&small(info.kind==='room'?'Everyone in the room must like a meal to match.':
       info.kind==='library'?'Review the meals and recipes before adding them to your collection.':
       'Keep recipes, pick dinner and invite others.'),
-    info&&small('Accepting enables shared Dinner Matcher in this browser. Each link invites one device.'),
+    info&&small(info.kind==='room'?'Joining lets you host rooms later. Anyone with this link can join.':
+      'Accepting enables shared Dinner Matcher in this browser. Each setup link invites one device.'),
     p.pending&&label('Opening…'),error(p.error),!p.pending&&info&&action(({invite:'Accept invitation',library:'Review meals',room:'Join Dinner Matcher'})[info.kind],()=>claim(p)),
     !p.pending&&p.code&&!info&&action('Retry',boot),android,
     !p.pending&&button('Back to Food',()=>start('dinner')))
@@ -166,11 +181,11 @@ function share(p){
       small('Includes sections, archived meals, recipes, illustrations and available photos. Your ratings, favourites and history stay here.'),
       small('Anyone with the link can read this copy. The meals are stored in the link itself.'),
       p.target==='meals'&&p.link?copied(p):action(p.pending==='meals'?'Preparing…':'Copy meal link',()=>create('meals')),el('hr')],
-    member&&[sectionTitle('heart','Invite to Dinner Matcher'),
-      small('Invitations last 30 days and work for one device. The recipient can invite others.'),
+    member&&[sectionTitle('heart','Give access to Food'),
+      small('Give one device access to create rooms. To match together, invite from Dinner Matcher.'),
       meals.length>0&&(p.target==='combined'&&p.link?copied(p):button(p.pending==='combined'?'Preparing…':'Copy invite with meals',()=>create('combined')))],
-    member&&(p.target==='invite'&&p.link?copied(p):button(p.pending==='invite'?'Preparing…':'Copy invite without meals',()=>create('invite'))),
-    error(p.error),el('hr'),pasteLink(p))]
+    member&&(p.target==='invite'&&p.link?copied(p):button(p.pending==='invite'?'Preparing…':'Copy setup link',()=>create('invite'))),
+    error(p.error),el('hr'),pasteLink(p),ownServer())]
 }
 
 function fileFrom(text){
@@ -187,6 +202,7 @@ function reviewTransfer(p){
     else {p.plans=null;p.expanded=null;render({top:true})}
   }
   function apply(){
+    ui.undoDefaults=null;p.defaultsResult=null
     ui.undoPaste=Object.fromEntries(plans.map(({kind})=>[kind,book[kind]]))
     for(const {kind,next} of plans)book[kind]=next
     ui.removed=null;save(false)
@@ -253,7 +269,7 @@ function transfer(p){
     catch(e){p.error=e.message;render()}
   }
   const input=field('Paste Food JSON',p.raw||'',value=>p.raw=value,{multi:true,cls:'raw'})
-  return [header('Copy & paste'),box('stack',p.message&&label(p.message),
+  return [header('Import Export'),box('stack',p.message&&label(p.message),
     undoTransfer(p),
     small('Files include your illustration choices. Photos stay on this device. Use a meal link to share them.'),
     box('panel',sectionTitle('copy','Export'),small('Meals and Pantry together'),
@@ -270,6 +286,7 @@ function transfer(p){
         catch{p.raw='';render();focus(document.querySelector('.raw:last-of-type'))}
       }),button('Open file',()=>file.click())),
       p.raw!=null&&box('',input,button('Review changes',()=>parse(input.value))),error(p.error)),
+    defaultRecipes(p),
     ...[book.meals,book.pantry].map(list=>sectionTitle(list.kind==='meals'?'recipe_book':'jar',list.title+' · '+items(list).length)))]
 }
 Object.assign(ui.pages,{share,join,matcherAccess,transfer})

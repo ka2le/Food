@@ -1,5 +1,59 @@
-import {normalize as norm, family, ideas, items} from './library.js'
+import {normalize as norm, family, ideas, items,sectionFor,includedInDinner} from './library.js'
 import {proteins,bases,categories,families} from './vocabulary.js'
+import cuisines from './data/cuisines.json' with {type:'json'}
+
+export const cuisineRegions=Object.keys(cuisines.groups)
+const cuisineInfo=new Map()
+for(const [region,entries] of Object.entries(cuisines.groups)){
+  for(const [flag,name,...aliases] of entries){
+    for(const alias of [name,...aliases])cuisineInfo.set(norm(alias),{region,name,flag})
+  }
+}
+export const cuisineRegion=id=>cuisineInfo.get(id)?.region||'Fusion & other'
+export const cuisineFlag=id=>cuisineInfo.get(id)?.flag||''
+const cuisineName=name=>cuisineInfo.get(norm(name))?.name==='Scandinavian'?'Scandinavian':name
+// Explicit blanks are edits. Only supply defaults for the corresponding original
+// dish, without modifying notebook data, shared snapshots or Clear ownership.
+export function cuisineOf(row){
+  if(row.recipe?.cuisine!=null)return row.recipe.cuisine
+  const pair=cuisines.defaults[row.id]
+  return row.recipe&&pair?.[0]===row.text?pair[1]:''
+}
+export function healthRange(choices){
+  const choice=choices.find(c=>c.name==='Health')
+  if(!choice)return [1,5]
+  const [low,high=low]=choice.id.split('-').map(Number)
+  return [low,high]
+}
+export function withHealth(choices,low,high){
+  const next=choices.filter(c=>c.name!=='Health')
+  if(low!==1||high!==5)next.push({name:'Health',id:low+'-'+high,label:low===high?low+'/5':low+'–'+high})
+  return next
+}
+// Old notebooks may have separate, even non-contiguous health scores.
+// Retain the selected span and remove retired constraints before the first draw.
+export function visibleFilters(saved=[]){
+  let choices=[]
+  const scores=[]
+  for(let c of saved){
+    if(['At home','Tags'].includes(c.name))continue
+    if(c.name==='Health'){
+      if(c.id)scores.push(...healthRange([c]))
+      continue
+    }
+    if(c.name==='Cuisine'&&cuisineName(c.id)==='Scandinavian')c={name:c.name,id:'scandinavian',label:'Scandinavian'}
+    if(!choices.some(v=>v.name===c.name&&v.id===c.id))choices.push(c)
+  }
+  return scores.length?withHealth(choices,Math.min(...scores),Math.max(...scores)):choices
+}
+export const filterSummary=choices=>distinct(choices.map(c=>c.name)).map(name=>{
+  const picks=choices.filter(c=>c.name===name)
+  const labels=name==='Cuisine'?distinct(picks.map(c=>cuisineRegion(c.id))).map(region=>{
+    const members=picks.filter(c=>cuisineRegion(c.id)===region)
+    return members.length===1?members[0].label:region+' · '+members.length+' cuisines'
+  }):picks.map(c=>c.label)
+  return (name==='Cuisine'&&picks.length>1?'':name+' · ')+labels.join(', ')
+}).join('  /  ')
 
 export const efforts=['Any effort','Easy','Medium','Involved']
 export const ratings=['Unrated','Rarely','Okay','Like','Favourite']
@@ -50,7 +104,9 @@ export function index(list,omitted=[]){
     Complexity:new Map([...codes.map(k=>[k,'Complexity '+k+'/5']),['','Complexity unknown']]),
     Health:new Map([...codes.toReversed().map(k=>[k,k+'/5 · '+health[k-1]]),['','Health not rated']]),
     Time:new Map(times.map((v,i)=>[String(i),v])), Rating:new Map(ratings.map((v,i)=>[String(i),v])),
-    Effort:new Map([['1','Easy · ≤20 min'],['2','Medium'],['3','Involved']])
+    Effort:new Map([['1','Easy · ≤20 min'],['2','Medium'],['3','Involved'],['0','Effort unknown']]),
+    Protein:new Map(Object.keys(proteins).map(k=>[k,k])),
+    Carb:new Map(Object.keys(bases).map(k=>[k,({'Potatoes':'Potato','Bread & wraps':'Bread'})[k]||k]))
   }
   function names(group,values){
     const labels=values.map(v=>v.trim()).filter(Boolean)
@@ -66,12 +122,15 @@ export function index(list,omitted=[]){
       if(!row.text.trim()||row.meta?.disabled)continue
       const r=row.recipe||{}
       const products=lines(r.ingredients).map(productName)
+      const cuisine=cuisineOf(row),grouped=cuisineName(cuisine)
+      const terms=new Set(words(norm([row.text,r.ingredients,r.tags].join(' ')).replaceAll('vegetariska fiskpinnar','')))
       const values={
-        Sections:[s.id],Cuisine:names('Cuisine',[r.cuisine||'']),Ingredients:names('Ingredients',products),
+        Sections:[s.id],Cuisine:names('Cuisine',[grouped]),Ingredients:names('Ingredients',products),
+        Protein:labels(proteins,terms),Carb:labels(bases,terms),
         Tags:names('Tags',(r.tags||'').split(/[,\n]/)),Complexity:[String(r.complexity||'')],
         Health:[String(r.health||'')],Time:[String(band(+r.minutes))],Rating:[String(score(r))],Effort:[String(difficulty(r))]
       }
-      meals.push({row,s,r,values,search:norm([row.text,s.text,r.ingredients,r.tags,r.cuisine,...products].join(' '))})
+      meals.push({row,s,r,values,search:norm([row.text,s.text,r.ingredients,r.tags,cuisine,grouped,...products].join(' '))})
     }
   }
   for(const name of ['Ingredients','Cuisine','Tags'])named[name]=new Map([...named[name]].sort(([a],[b])=>a&&b?a.localeCompare(b,'sv'):a?-1:1))
@@ -97,11 +156,18 @@ export function matches(meals,choices,query=''){
     if(name==='At home')return true
     if(name==='Avoid')return ids.every(id=>!m.values.Ingredients.includes(id))
     if(name==='Ingredients')return ids.every(id=>m.values.Ingredients.includes(id))
+    if(name==='Health')return ids.some(id=>{
+      if(!id.includes('-'))return m.values.Health.includes(id)
+      const [low,high]=id.split('-').map(Number)
+      return m.r.health>=low&&m.r.health<=high
+    })
     if(name==='Time')return ids.some(id=>id?+m.r.minutes>0&&+m.r.minutes<=+id:!(+m.r.minutes>0))
     return ids.some(id=>m.values[name].includes(id))
   }))
 }
-export const eligible=book=>matches(index(book.meals,book.omitted).meals,book.filters)
+export const dinnerSections=book=>book.meals.sections.filter(s=>includedInDinner(book,s))
+export const dinnerIndex=(book,all=false)=>index({sections:dinnerSections(book)},all?[]:book.omitted)
+export const eligible=book=>matches(dinnerIndex(book).meals,book.filters)
 const intersects=(a,b)=>a.some(x=>b.includes(x))
 const safe=(array,test)=>array.some(test)?array.filter(test):array
 const recent=row=>row.checked&&Date.now()-row.checkedAt<7*86400000
@@ -142,18 +208,23 @@ export function choose(book,pool,current=[],replace=null){
   const last=items(book.meals).filter(r=>shown[r.id]===latest||current.includes(r)).flatMap(dishTypes)
   const bought=new Set(book.shopping.filter(recent).map(r=>product(r.text)))
   const listed=new Set(book.shopping.filter(r=>!r.checked).map(r=>product(r.text)))
-  const pantry=home(book),kept=pool.filter(m=>current.includes(m.row)&&m.row!==replace)
+  const pantry=home(book)
+  const sides=row=>labels(bases,new Set(words(row.text+' '+(row.recipe?.ingredients||''))))
   const candidates=shuffle(pool).map(m=>{
     const seen=Object.hasOwn(shown,m.row.id)?shown[m.row.id]:0
     return {...m,seen,priority:!seen?0:!round.includes(m.row.id)?1:seen!==latest?2:3,
-      types:dishTypes(m.row),sides:labels(bases,new Set(words(m.row.text+' '+(m.r.ingredients||'')))),
+      types:dishTypes(m.row),sides:sides(m.row),
       bought:filterProducts(m,bought),listed:filterProducts(m,listed),home:filterProducts(m,pantry).length}
   })
-  const picked=candidates.filter(m=>kept.some(k=>k.row===m.row))
+  // A pin or manual addition might be outside the automatic draw pool.
+  const picked=current.filter(row=>row!==replace).map(row=>({
+    s:sectionFor(book.meals,row.id),types:dishTypes(row),sides:sides(row)
+  }))
+  const limit=replace?1:3-picked.length
   let available=candidates.filter(m=>!current.some(r=>norm(r.text)===norm(m.row.text))&&compatible(m,picked))
   const plan=planDraw(available),result=[]
   let hit=true,shop=true
-  while(available.length&&result.length<(replace?1:3)){
+  while(available.length&&result.length<limit){
     let options=available
     if(replace){
       if(!picked.some(m=>family(m.s)))options=safe(options,m=>family(m.s))
@@ -161,7 +232,7 @@ export function choose(book,pool,current=[],replace=null){
     }else{
       const group=plan[result.length]
       if(group)options=safe(options,m=>group.includes(m))
-      const nextGroups=plan.slice(result.length+1,3)
+      const nextGroups=plan.slice(result.length+1,limit)
       if(nextGroups.length)options=safe(options,m=>{
         const next=nextGroups[0].filter(n=>compatible(n,[m,...picked]))
         if(nextGroups.length===1)return !!next.length
@@ -191,6 +262,30 @@ export function choose(book,pool,current=[],replace=null){
   return result
 }
 
+export function activePicks(book,picks){
+  const active=new Map(dinnerSections(book).flatMap(s=>s.items).filter(row=>!row.meta?.disabled&&row.text.trim()).map(row=>[row.id,row]))
+  const seen=new Set(),result=[]
+  for(const pick of picks||[]){
+    const row=active.get(pick.row.id)
+    if(!row||seen.has(norm(row.text)))continue
+    seen.add(norm(row.text))
+    result.push({...pick,row})
+  }
+  return result
+}
+
+export function drawDinner(book,picks,fillOnly=false){
+  const kept=activePicks(book,picks).filter(p=>fillOnly||p.pinned)
+  return kept.length>=3?kept:kept.concat(choose(book,eligible(book),kept.map(p=>p.row)))
+}
+
+export function discardSuggestion(book,picks,item){
+  if(!picks.some(p=>p.row===item))return null
+  if(picks.length>3)return picks.filter(p=>p.row!==item)
+  const next=choose(book,eligible(book),picks.map(p=>p.row),item)[0]
+  return next?picks.map(p=>p.row===item?next:p):null
+}
+
 export function review(book,recipe){
   const open=book.shopping.filter(row=>!row.checked)
   const seen=new Set()
@@ -214,8 +309,8 @@ export const questions={
 }
 const guideTimes=['Up to 20 min','21–60 min','Over an hour']
 function guided(m){
-  const tokens=new Set(words([m.row.text,m.r.ingredients,m.r.tags].join(' '))),time=+m.r.minutes
-  const answers={Protein:labels(proteins,tokens),Base:labels(bases,tokens),Cuisine:[m.r.cuisine],Tags:(m.r.tags||'').split(/[,\n]/).map(t=>t.trim()),
+  const time=+m.r.minutes
+  const answers={Protein:m.values.Protein,Base:m.values.Carb,Cuisine:[cuisineOf(m.row)],Tags:(m.r.tags||'').split(/[,\n]/).map(t=>t.trim()),
     Effort:difficulty(m.r)?[efforts[difficulty(m.r)]]:[],Time:time>0?[guideTimes[time<=20?0:time<=60?1:2]]:[],
     Person:[m.s.text],Ingredients:lines(m.r.ingredients).map(productName)}
   return {...m,answers}
@@ -223,7 +318,7 @@ function guided(m){
 const fits=(m,{topic,selected})=>topic==='Health'?true:selected.some(value=>m.answers[topic].some(x=>norm(x)===norm(value))||
   (['Ingredients','Base'].includes(topic)&&[m.row.text,...m.answers.Ingredients].some(v=>contains(v,value))))
 export function guide(book,skipped,occasion,answers=[]){
-  const familyOnly=book.meals.sections.some(s=>family(s)&&!book.omitted.includes(s.id))
+  const familyOnly=dinnerSections(book).some(s=>family(s)&&!book.omitted.includes(s.id))
   const all=eligible(book).filter(m=>!skipped.has(m.row.id)&&!skipped.has(norm(m.row.text)))
   const regular=all.filter(m=>!familyOnly||family(m.s))
   const healthy=regular.filter(m=>m.r.health>=4)

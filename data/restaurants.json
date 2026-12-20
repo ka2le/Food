@@ -1,0 +1,463 @@
+{
+  "food": 1,
+  "kind": "meals",
+  "title": "Meals",
+  "sections": [
+    {
+      "id": "mat-restaurants",
+      "text": "Restaurants",
+      "items": [
+        {
+          "id": "mat-chain-mcdonalds",
+          "text": "McDonald's",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_mcdonalds",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-burger-king",
+          "text": "Burger King",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_burger_king",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-subway",
+          "text": "Subway",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_subway",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-max-burgers",
+          "text": "MAX Burgers",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_max_burgers",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-kfc",
+          "text": "KFC",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_kfc",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-pizza-hut",
+          "text": "Pizza Hut",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_pizza_hut",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-dominos",
+          "text": "Domino's Pizza",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_dominos",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-taco-bell",
+          "text": "Taco Bell",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_taco_bell",
+            "cuisine": "Texmex"
+          }
+        },
+        {
+          "id": "mat-chain-five-guys",
+          "text": "Five Guys",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_five_guys",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-shake-shack",
+          "text": "Shake Shack",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_shake_shack",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-bastard-burgers",
+          "text": "Bastard Burgers",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_bastard_burgers",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-sibylla",
+          "text": "Sibylla",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_sibylla",
+            "cuisine": "Svenskt"
+          }
+        },
+        {
+          "id": "mat-chain-frasses",
+          "text": "Frasses",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_frasses",
+            "cuisine": "Svenskt"
+          }
+        },
+        {
+          "id": "mat-chain-jureskogs",
+          "text": "Jureskogs",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_jureskogs",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-chain-chopchop",
+          "text": "ChopChop",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_chopchop",
+            "cuisine": "Sydostasiatiskt"
+          }
+        },
+        {
+          "id": "mat-chain-sushi-yama",
+          "text": "Sushi Yama",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_sushi_yama",
+            "cuisine": "Japanskt"
+          }
+        },
+        {
+          "id": "mat-chain-taco-bar",
+          "text": "Taco Bar",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_taco_bar",
+            "cuisine": "Texmex"
+          }
+        },
+        {
+          "id": "mat-chain-vapiano",
+          "text": "Vapiano",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_vapiano",
+            "cuisine": "Italienskt"
+          }
+        },
+        {
+          "id": "mat-chain-espresso-house",
+          "text": "Espresso House",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_espresso_house",
+            "cuisine": "Café"
+          }
+        },
+        {
+          "id": "mat-chain-ikea",
+          "text": "IKEA Restaurant",
+          "recipe": {
+            "v": 1,
+            "illustration": "chain_ikea",
+            "cuisine": "Svenskt"
+          }
+        },
+        {
+          "id": "mat-local-pizza",
+          "text": "The local pizzeria",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_pizza",
+            "cuisine": "Italienskt"
+          }
+        },
+        {
+          "id": "mat-local-sushi",
+          "text": "The local sushi",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_sushi",
+            "cuisine": "Japanskt"
+          }
+        },
+        {
+          "id": "mat-local-wrap",
+          "text": "The local kebab shop",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_wrap",
+            "cuisine": "Turkiskt"
+          }
+        },
+        {
+          "id": "mat-local-burger",
+          "text": "The local burger joint",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_burger",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-local-green-curry",
+          "text": "The local Thai place",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_green_curry",
+            "cuisine": "Thailändskt"
+          }
+        },
+        {
+          "id": "mat-local-stir-fry",
+          "text": "The local Chinese takeaway",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_stir_fry",
+            "cuisine": "Kinesiskt"
+          }
+        },
+        {
+          "id": "mat-local-curry",
+          "text": "The local Indian restaurant",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_curry",
+            "cuisine": "Indiskt"
+          }
+        },
+        {
+          "id": "mat-local-falafel",
+          "text": "The local falafel shop",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_falafel",
+            "cuisine": "Mellanöstern"
+          }
+        },
+        {
+          "id": "mat-local-tacos",
+          "text": "The local taqueria",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_tacos",
+            "cuisine": "Mexikanskt"
+          }
+        },
+        {
+          "id": "mat-local-noodle-soup",
+          "text": "The local ramen bar",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_noodle_soup",
+            "cuisine": "Japanskt"
+          }
+        },
+        {
+          "id": "mat-local-pho",
+          "text": "The local Vietnamese place",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_pho",
+            "cuisine": "Vietnamesiskt"
+          }
+        },
+        {
+          "id": "mat-local-bibimbap",
+          "text": "The local Korean restaurant",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_bibimbap",
+            "cuisine": "Koreanskt"
+          }
+        },
+        {
+          "id": "mat-local-rice-bowl",
+          "text": "The local poké bar",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_rice_bowl",
+            "cuisine": "Hawaiianskt"
+          }
+        },
+        {
+          "id": "mat-local-dumplings",
+          "text": "The local dumpling house",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_dumplings",
+            "cuisine": "Kinesiskt"
+          }
+        },
+        {
+          "id": "mat-local-noodles",
+          "text": "The local noodle bar",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_noodles",
+            "cuisine": "Sydostasiatiskt"
+          }
+        },
+        {
+          "id": "mat-local-pita",
+          "text": "The local Greek taverna",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_pita",
+            "cuisine": "Grekiskt"
+          }
+        },
+        {
+          "id": "mat-local-hummus",
+          "text": "The local Lebanese restaurant",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_hummus",
+            "cuisine": "Mellanöstern"
+          }
+        },
+        {
+          "id": "mat-local-skewers",
+          "text": "The local grill",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_skewers",
+            "cuisine": "Grill"
+          }
+        },
+        {
+          "id": "mat-local-hot-dog",
+          "text": "The local hot dog stand",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_hot_dog",
+            "cuisine": "Svenskt"
+          }
+        },
+        {
+          "id": "mat-local-wings",
+          "text": "The local fried chicken shop",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_wings",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-local-ribs",
+          "text": "The local BBQ joint",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_ribs",
+            "cuisine": "Amerikanskt"
+          }
+        },
+        {
+          "id": "mat-local-fish-chips",
+          "text": "The local fish and chip shop",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_fish_chips",
+            "cuisine": "Brittiskt"
+          }
+        },
+        {
+          "id": "mat-local-pasta",
+          "text": "The local pasta place",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_pasta",
+            "cuisine": "Italienskt"
+          }
+        },
+        {
+          "id": "mat-local-salad",
+          "text": "The local salad bar",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_salad",
+            "cuisine": "Salad"
+          }
+        },
+        {
+          "id": "mat-local-baguette",
+          "text": "The local sandwich shop",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_baguette",
+            "cuisine": "Sandwiches"
+          }
+        },
+        {
+          "id": "mat-local-grain-bowl",
+          "text": "The local vegan café",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_grain_bowl",
+            "cuisine": "Vegan"
+          }
+        },
+        {
+          "id": "mat-local-croissant",
+          "text": "The local bakery",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_croissant",
+            "cuisine": "Bakery"
+          }
+        },
+        {
+          "id": "mat-local-club-sandwich",
+          "text": "The local café",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_club_sandwich",
+            "cuisine": "Café"
+          }
+        },
+        {
+          "id": "mat-local-meatballs",
+          "text": "The local lunch spot",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_meatballs",
+            "cuisine": "Svenskt"
+          }
+        },
+        {
+          "id": "mat-local-loaded-fries",
+          "text": "The local pub",
+          "recipe": {
+            "v": 1,
+            "illustration": "local_loaded_fries",
+            "cuisine": "Pub food"
+          }
+        }
+      ]
+    }
+  ]
+}

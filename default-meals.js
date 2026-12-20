@@ -1,4 +1,9 @@
 import {family,ideas,items,normalize,notebook} from './library.js'
+import recipes from './data/recipes-v2.json' with {type:'json'}
+import restaurants from './data/restaurants.json' with {type:'json'}
+
+// Keep the original snapshot intact for old shared links.
+export const defaults={...recipes,sections:[...recipes.sections,...restaurants.sections]}
 
 // Only local installation records confer ownership. A matching ID in someone's
 // existing notebook or a shared snapshot must never become removable on its own.
@@ -42,7 +47,21 @@ export function defaultCounts(book,catalog){
   return {total:ids?.length,missing:ids?.filter(id=>!present.has(id)).length,clear}
 }
 
-export function addDefaults(book,catalog){
+// The installed ID list survives Clear and individual deletions. Only extend
+// notebooks that still have earlier defaults, without reloading any missing dishes.
+export function upgradeRestaurants(book,catalog){
+  const state=book.defaultMeals
+  const source=catalog.sections.find(s=>s.id==='mat-restaurants')
+  if(!state?.ids||state.ids.includes(source.items[0].id))return false
+  const prior=new Set(state.ids)
+  if(items(book.meals).some(row=>prior.has(row.id))&&
+      !book.meals.sections.some(s=>s.id===source.id||equivalent(s,source))){
+    addDefaults(book,catalog,source.id)
+  }else state.ids=items(catalog).map(row=>row.id)
+  return true
+}
+
+export function addDefaults(book,catalog,onlySection){
   const state=book.defaultMeals??={owned:new Map(),groups:new Map()}
   state.ids=items(catalog).map(row=>row.id)
   const sections=book.meals.sections
@@ -50,6 +69,7 @@ export function addDefaults(book,catalog){
   const template=notebook().meals.sections
   let added=0
   for(const [index,source] of catalog.sections.entries()){
+    if(onlySection&&source.id!==onlySection)continue
     const rows=source.items.filter(row=>!existing.has(row.id))
     if(!rows.length)continue
     let dest=sections.find(s=>s.id===source.id)

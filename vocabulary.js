@@ -1,22 +1,7 @@
 // From Android DinnerGuide, IngredientGroup, Variety and Portraits.
-export const proteins = {
-  "Chicken": "chicken kyckling kycklingfilé kycklinglårfilé kycklingfärs kycklinggryta",
-  "Beef & mince": "beef steak nötfärs köttfärs blandfärs köttbullar högrev biff lövbiff entrecôte",
-  "Fish & seafood": "fish salmon cod shrimp prawns fisk lax laxfilé laxfiléer torsk torskfilé räkor tonfisk",
-  "Pork": "pork ham bacon sausage fläsk fläskfilé fläskfärs sidfläsk skinka korv falukorv",
-  "Beans & lentils": "beans lentils chickpeas bönor kidneybönor kikärtor linser linssoppa",
-  "Soy & tofu": "tofu tempeh sojafärs",
-  "Eggs": "egg eggs ägg omelett omelette",
-  "Cheese": "halloumi paneer feta fetaost"
-}
-export const bases = {
-  "Rice": "rice ris basmatiris jasminris sushiris risotto grötris arborioris",
-  "Potatoes": "potato potatoes fries potatis potatismos potatisklyftor pommes färskpotatis sötpotatis",
-  "Pasta": "pasta spaghetti spagetti penne fusilli tortellini lasagne lasagna makaroner tagliatelle",
-  "Noodles": "noodles nudlar äggnudlar risnudlar ramen udon",
-  "Bread & wraps": "bread bun pita wraps tortilla tortillas bread rolls bröd pitabröd baguette tortillabröd tacos hamburgerbröd",
-  "Grains": "bulgur quinoa couscous matvete"
-}
+import foods from './data/food-groups.json' with {type:'json'}
+export const proteins=Object.fromEntries(foods.proteins)
+export const bases=Object.fromEntries(foods.bases)
 export const categories = [
   "bakpotatis klyftpotatis kroketter råris risottoris linspasta lasagneplattor bönpasta glasnudlar sötpotatisnudlar baobröd korvbröd rostbröd knäckebröd naan bagel bagels tacoskal tortillachips havregryn mannagryn majsmjöl vetemjöl kikärtsmjöl tempuramjöl panko ströbröd mjöl oats flour toast wrap macaroni linguine gnocchi rigatoni farfalle ravioli fettuccine vermicelli barley polenta",
   "kycklingbröst kycklingfiléer kycklinglår fläskkotlett fläskkotletter biffar schnitzel schnitzlar fiskpinnar seitan silkestofu edamame kikärter kidneybönor sojabönor keso kvarg ost prästost mozzarella parmesan cheddar cheese turkey lamb duck meatballs sausages meat mince minced tuna trout haddock tilapia bean chickpea lentil hummus",

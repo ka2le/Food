@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!-- Small cuisine markers for systems without regional flag glyphs. -->
+  <path id="star" d="M0-5 1-1.6 4.8-1.6 1.8.6 3 4 0 2-3 4-1.8.6-4.8-1.6-1-1.6Z"/>
+  <symbol id="SE"><path fill="#006aa7" d="M0 0h24v16H0z"/><path stroke="#fecc02" stroke-width="3" d="M9 0v16M0 8h24"/></symbol>
+  <symbol id="FI"><path stroke="#003580" stroke-width="4" d="M9 0v16M0 8h24"/></symbol>
+  <symbol id="GB"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="white" stroke-width="4" d="M0 0l24 16M0 16L24 0"/><path stroke="#c8102e" stroke-width="1.5" d="M0 0l24 16M0 16L24 0"/><path stroke="white" stroke-width="6" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></symbol>
+  <symbol id="FR"><path fill="#012169" d="M0 0h8v16H0z"/><path fill="#ef4135" d="M16 0h8v16h-8z"/></symbol>
+  <symbol id="GR"><path fill="#0d5eaf" d="M0 0h24v16H0z"/><path stroke="white" stroke-width="1.8" d="M9 2.7h15M9 6.2h15M0 9.8h24M0 13.3h24M4.5 0v9M0 4.5h9"/></symbol>
+  <symbol id="IT"><path fill="#009246" d="M0 0h8v16H0z"/><path fill="#ce2b37" d="M16 0h8v16h-8z"/></symbol>
+  <symbol id="LU"><path fill="#ed2939" d="M0 0h24v5.33H0z"/><path fill="#00a1de" d="M0 10.67h24V16H0z"/></symbol>
+  <symbol id="ES"><path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/><path fill="#aa151b" d="M5 6h4v3l-2 1-2-1z"/></symbol>
+  <symbol id="DE"><path fill="#d00" d="M0 0h24v16H0z"/><path d="M0 0h24v5.33H0z"/><path fill="#ffce00" d="M0 10.67h24V16H0z"/></symbol>
+  <symbol id="HU"><path fill="#ce2939" d="M0 0h24v5.33H0z"/><path fill="#477050" d="M0 10.67h24V16H0z"/></symbol>
+  <symbol id="AT"><path fill="#ed2939" d="M0 0h24v5.33H0zM0 10.67h24V16H0z"/></symbol>
+  <symbol id="IN"><path fill="#ff9933" d="M0 0h24v5.33H0z"/><path fill="#138808" d="M0 10.67h24V16H0z"/><circle fill="none" stroke="#008" cx="12" cy="8" r="1.9"/></symbol>
+  <symbol id="ID"><path fill="#ef3340" d="M0 0h24v8H0z"/></symbol>
+  <symbol id="JP"><circle fill="#bc002d" cx="12" cy="8" r="5"/></symbol>
+  <symbol id="CN"><path fill="#de2910" d="M0 0h24v16H0z"/><use xlink:href="#star" fill="#ffde00" transform="translate(5 5) scale(.67)"/><path stroke="#ffde00" stroke-width="1.5" d="M9 1.5h1M11 4h1M11 7h1M9 9.5h1"/></symbol>
+  <symbol id="KR"><circle fill="#0047a0" cx="12" cy="8" r="4"/><path fill="#cd2e3a" d="M8 8a4 4 0 0 1 8 0q-2-3-4 0t-4 0"/><path stroke="black" stroke-width="2" d="M4 5l3-3M17 2l3 3M4 11l3 3M17 14l3-3"/></symbol>
+  <symbol id="TH"><path fill="#a51931" d="M0 0h24v2.67H0zM0 13.33h24V16H0z"/><path fill="#2d2a4a" d="M0 5.33h24v5.34H0z"/></symbol>
+  <symbol id="VN"><path fill="#da251d" d="M0 0h24v16H0z"/><use xlink:href="#star" fill="#ff0" x="12" y="8"/></symbol>
+  <symbol id="US"><path stroke="#b22234" stroke-width="1.23" d="M0 .62h24M0 3.08h24M0 5.54h24M0 8h24M0 10.46h24M0 12.92h24M0 15.38h24"/><path fill="#3c3b6e" d="M0 0h11v8.62H0z"/><path stroke="#fff" stroke-dasharray="1 1.5" d="M1 2h10M2 4h8M1 6h10"/></symbol>
+  <symbol id="MX"><path fill="#006847" d="M0 0h8v16H0z"/><path fill="#ce1126" d="M16 0h8v16h-8z"/><circle cx="12" cy="8" r="2" fill="#936e33"/></symbol>
+  <symbol id="MA"><path fill="#c1272d" d="M0 0h24v16H0z"/><path stroke="#006233" stroke-width="1.2" fill="none" d="M12 3 15 12 7 6.5h10L9 12Z"/></symbol>
+  <symbol id="TR"><path fill="#e30a17" d="M0 0h24v16H0z"/><circle cx="9" cy="8" r="5" fill="#fff"/><circle cx="10.5" cy="8" r="4" fill="#e30a17"/><use xlink:href="#star" fill="white" transform="translate(16 8) scale(.55)"/></symbol>
+</svg>

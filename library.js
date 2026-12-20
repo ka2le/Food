@@ -4,9 +4,42 @@ export const key = () => crypto.randomUUID()
 export const normalize = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g,' ')
 export const family = s => ['family','familjen'].includes(normalize(s.text))
 export const ideas = s => ['ideas to try','att testa'].includes(normalize(s.text))
+export const sectionDishes=new Map([['mat-baking','croissant'],['mat-feasts','roast_plate'],['mat-restaurants','restaurant']])
+export const includedInDinner=(book,s)=>book.dinnerSettings?.get(s.id)??!sectionDishes.has(s.id)
+export function setDinnerSection(book,s,on){
+  (book.dinnerSettings??=new Map()).set(s.id,on)
+  book.omitted=book.omitted.filter(id=>id!==s.id)
+}
 export const items = list => list.sections.flatMap(s=>s.items)
 export const sectionFor = (list,id) => list.sections.find(s=>s.items.some(row=>row.id===id))
 export const section = (text, role) => ({id:key(),text,...(role && {role}),items:[]})
+
+// Keep the original groups for Undo. Move archived rows and local photos
+// by identity, even when two people or two meals share a name.
+export function sectionRemoval(book,source){
+  const before=book.meals.sections
+  const at=before.indexOf(source)
+  if(at<0||!source.id||book.drafts.get('meals/'+source.id)?.trim())return null
+  const after=before.filter(s=>s!==source)
+  const targets=after.filter(ideas)
+  let dest=targets.length===1?targets[0]:after.find(s=>!s.id)
+  if(!dest&&(source.items.length||!after.length)){
+    dest={id:'',text:'Unfiled',items:[]}
+    after.unshift(dest)
+  }
+  if(source.items.length)after[after.indexOf(dest)]={...dest,items:[...dest.items,...source.items]}
+  const omitted=book.omitted.includes(source.id)
+  return {before,after,at,source,omitted,destination:dest?.text||'Unfiled'}
+}
+
+export function applySectionRemoval(book,plan,undo=false){
+  const {before,after,source,omitted}=plan
+  if(book.meals.sections!==(undo?after:before))return false
+  if(!undo&&book.drafts.get('meals/'+source.id)?.trim())return false
+  book.meals.sections=undo?before:after
+  if(omitted)book.omitted=undo?[...book.omitted,source.id]:book.omitted.filter(id=>id!==source.id)
+  return true
+}
 export function notebook(){
   return {
     meals:{food:1,kind:'meals',title:'Meals',sections:['Family','Person 1','Person 2','Ideas to try'].map(name=>section(name)),history:{shown:{},round:[]}},
@@ -103,7 +136,8 @@ function checkedRows(data,list,linked){
     } else if(old?.recipe) out.recipe=old.recipe
     if(meal&&!heading){
       if('meta' in row) assert(object(row.meta)&&(!('disabled' in row.meta)||typeof row.meta.disabled==='boolean'),'Invalid archive status.')
-      out.meta={disabled:row.meta?.disabled??old?.meta?.disabled??false}
+      // Android backups now carry the archive state in the check mark alone.
+      out.meta={disabled:row.meta?.disabled??row.checked??old?.meta?.disabled??false}
     }
     return out
   }

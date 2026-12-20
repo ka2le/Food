@@ -1,6 +1,6 @@
 import {artId} from './dish-art.js'
-import {family,ideas,illustrations,notebook,photoURL} from './library.js'
-import {duration} from './dinner.js'
+import {family,ideas,illustrations,notebook,photoURL,sectionDishes} from './library.js'
+import {duration,visibleFilters} from './dinner.js'
 
 const main=document.querySelector('main'),dialog=document.querySelector('dialog')
 const live=document.querySelector('#notice')
@@ -20,11 +20,15 @@ export async function load(){
   const saved=await read(db.transaction('local').objectStore('local').get('book'))
   ui.newNotebook=!saved
   book=saved??notebook()
+  book.filters=visibleFilters(book.filters)
 }
 let saving=false,dirty=false
 const receipts=[]
 export function save(edit=true,committed){
-  if(edit){ui.undoPaste=null;ui.undoDefaults=null}
+  if(edit){
+    ui.undoPaste=null;ui.undoDefaults=null
+    if(ui.removed?.section){ui.removed.receipt?.remove();ui.removed=null}
+  }
   if(committed)receipts.push(committed)
   dirty=true
   if(saving)return
@@ -109,7 +113,7 @@ export function tip(b,text){
   let timer
   b.addEventListener('pointerdown',()=>{
     delete b.dataset.held
-    timer=setTimeout(()=>{b.dataset.held='1';notice(text)},550)
+    timer=setTimeout(()=>{b.dataset.held='1';notice(b.dataset.tip)},550)
   })
   for(const name of ['pointermove','pointerup','pointercancel','pointerleave'])b.addEventListener(name,()=>clearTimeout(timer))
   return b
@@ -190,6 +194,7 @@ export function focus(node){
 
 export function render({top=false,restore=false,refocus}={}){
   const p=page()
+  if(ui.removed?.section&&ui.removed.page!==p)ui.removed=null
   const old=restore?p.scroll||0:top?0:window.scrollY
   const active=document.activeElement
   const focusKey=refocus||(main.contains(active)&&active.dataset.focusKey)
@@ -199,13 +204,13 @@ export function render({top=false,restore=false,refocus}={}){
   const html=ui.pages[p.name](p)
   main.className=p.name
   main.replaceChildren(...[html].flat().filter(Boolean))
-  document.title=(main.querySelector('h1')?.textContent||'Dinner')+' · Food'
+  document.title=(main.querySelector('h1')?.textContent||'Suggestions')+' · Food'
   main.querySelectorAll('textarea').forEach(autosize)
   if(!top&&name){
     const next=[...main.querySelectorAll('input,textarea')].find(n=>n.getAttribute('aria-label')===name)
     if(next){
       next.focus({preventScroll:true})
-      next.setSelectionRange(...position)
+      if(position[0]!=null)next.setSelectionRange(...position)
     }
   }
   window.scrollTo(0,old)
@@ -239,30 +244,30 @@ window.addEventListener('popstate',event=>{
   render({restore:true})
 })
 window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!dialog.open&&ui.path.length>1)back()
+  if(e.key==='Escape'&&!dialog.open&&!document.querySelector(':popover-open')&&ui.path.length>1)back()
 })
 export function menu(){
   const places=[
-    ['dinner','Dinner','bowl'],[ui.hasAccess()?'matcher':'matcherAccess','Dinner Matcher','heart'],
+    ['dinner','Suggestions','bowl'],['pick','Pick for me','cloche'],[ui.hasAccess()?'matcher':'matcherAccess','Dinner Matcher','heart'],
     ['meals','Meals','recipe_book',fmt(book.meals.sections.reduce((n,s)=>n+s.items.length,0),'meal')],
     ['pantry','Pantry','jar',fmt(book.pantry.sections.reduce((n,s)=>n+s.items.length,0),'ingredient')],
-    ['shopping','Shopping list','basket'],
-    ['filters','Dinner filters','sieve',book.filters.length?'On':''],
-    ['defaults','Default recipes','recipe_book'],
-    ['share',ui.hasAccess()?'Share & invite':'Share meals','recipe_book'],
-    ['transfer','Copy & paste','copy','Meals and Pantry']
+    ['shopping','Shopping list','basket']
   ]
-  dialog.replaceChildren(...places.flatMap(([name,title,art,note],i)=>{
-    const active=page().name===name&&(name!=='filters'||page().dinner)
-    const b=button([icon(art),flex(i<5?h(title):title,note&&small(note))],()=>{
+  const settings=[
+    ['share',ui.hasAccess()?'Share & invite':'Share meals','recipe_book'],
+    ['transfer','Import Export','copy','Meals and Pantry']
+  ]
+  function entry([name,title,art,note],primary){
+    const active=page().name===name
+    return button([icon(art),flex(primary?h(title):title,note&&small(note))],()=>{
       dialog.close()
       if(active)return
       if(name==='dinner')return start('dinner')
       if(['meals','pantry'].includes(name))ui[name]??={}
-      go(name,name==='filters'?{dinner:true}:{})
+      go(name,name==='pick'?{step:1,answers:[],prompts:[]}:{})
     },'menu-row row'+(active?' selected':''))
-    return i===5?[el('hr'),label('Settings'),b]:[b]
-  }))
+  }
+  dialog.replaceChildren(...places.map(item=>entry(item,true)),el('hr'),label('Settings'),...settings.map(item=>entry(item,false)))
   dialog.showModal()
 }
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
@@ -295,6 +300,7 @@ export function portrait(s){
     group.style.setProperty('--columns',columns)
     return group
   }
+  if(!s.role&&sectionDishes.has(s.id))return dishImage(sectionDishes.get(s.id),null,'portrait')
   const name=s.role||(!s.id?'usually':ideas(s)?'ideas':family(s)?'family':'face'+slot%4)
   return icon(name,'portrait')
 }
@@ -327,19 +333,27 @@ export function plate(row,detail,slot,open,reason='',image=true){
   node.prepend(svg)
   return node
 }
-export function swipe(node,perform,diagonal=false){
+export function swipe(node,perform,diagonal=false,hold=null){
   node.classList.add('swipe')
   if(diagonal)node.classList.add('corners')
-  let start
+  let start,timer
+  if(hold)node.oncontextmenu=e=>e.preventDefault()
   node.onpointerdown=e=>{
     if(e.button||!e.isPrimary)return
     start={x:e.clientX,y:e.clientY}
     delete node.dataset.held
     if(node.tagName==='BUTTON')node.setPointerCapture(e.pointerId)
+    if(hold)timer=setTimeout(()=>{
+      if(!start||!node.isConnected)return
+      start=null
+      node.dataset.held='1'
+      hold()
+    },550)
   }
   node.onpointermove=e=>{
     if(!start)return
     const dx=e.clientX-start.x,dy=e.clientY-start.y
+    if(Math.max(Math.abs(dx),Math.abs(dy))>6)clearTimeout(timer)
     if(!diagonal&&!node.dataset.held&&Math.abs(dy)>Math.max(6,Math.abs(dx))){start=null;return}
     if(Math.abs(dx)>6||diagonal&&Math.abs(dy)>6){
       if(node.hasPointerCapture(e.pointerId)===false&&e.buttons)node.setPointerCapture(e.pointerId)
@@ -347,7 +361,7 @@ export function swipe(node,perform,diagonal=false){
       node.style.transform=`translate(${dx}px,${diagonal?dy:0}px) rotate(${dx/17}deg)`
     }
   }
-  const clear=()=>{start=null;node.style.transform=''}
+  const clear=()=>{clearTimeout(timer);start=null;node.style.transform=''}
   node.onpointercancel=clear
   node.onpointerup=e=>{
     if(!start)return

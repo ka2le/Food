@@ -1,33 +1,36 @@
 import {roomMeals,shareMeals} from './library.js'
-import {index,eligible} from './dinner.js'
-import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,selector,fmt,header,mealImage,plate,swipe,ratingText,facts} from './ui.js'
+import {index,eligible,dinnerIndex,matches} from './dinner.js'
+import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,header,iconButton,mealImage,plate,swipe,ratingText,facts} from './ui.js'
 import {net,copy,copied} from './link.js'
 import {recipeText,sharedRecipe} from './recipe.js'
 
 const active=()=>book.rooms.find(room=>room.code===book.active)
-const status=room=>room.expiresAt<=Date.now()?'Round ended':room.joined?'Paired':'Waiting for partner'
+const status=room=>!room.code?'Solo':room.joined?(room.participants||2)+' people':'Waiting for others'
 const voteFor=(round,id)=>Object.hasOwn(round.votes,id)?round.votes[id]:null
 
 // A poll may complete after a second, different choice. Only retire a pending
 // vote when the server confirms the latest value for the same dish.
 function receive(round,remote,sent){
-  const before=JSON.stringify([round.votes,round.matches,round.joined,round.pending,round.error])
+  const before=JSON.stringify([round.votes,round.matches,round.joined,round.participants,round.visible,round.pending,round.error])
   if(sent&&remote.votes[sent]===round.votes[sent])round.pending=round.pending.filter(id=>id!==sent)
   for(const id of round.pending)remote.votes[id]=round.votes[id]
   const matches=remote.matches.filter(id=>!round.pending.includes(id)&&remote.votes[id]==='like')
   if(!matches.includes(round.suggestion))round.suggestion=matches.find(id=>!round.matches.includes(id))
-  Object.assign(round,{matches,joined:remote.joined,votes:remote.votes,expiresAt:remote.expiresAt,error:''})
-  return before!==JSON.stringify([round.votes,matches,round.joined,round.pending,round.error])
+  Object.assign(round,{matches,joined:remote.joined,votes:remote.votes,error:'',
+    participants:remote.participants??(remote.joined?2:1),visible:remote.visible??null})
+  return before!==JSON.stringify([round.votes,matches,round.joined,round.participants,round.visible,round.pending,round.error])
 }
 
 const running=new Set()
 async function sync(round){
-  if(!round||running.has(round)||round.expiresAt<=Date.now())return
+  if(!round||running.has(round))return
   running.add(round)
   try {
     do {
+      const version=round.filters
       const id=round.pending[0]
       const snapshot=id?await net.vote(round.code,id,round.votes[id]):await net.poll(round.code)
+      if(version!==round.filters)continue
       if(receive(round,snapshot,id)){
         save(false)
         if(page().name==='matcher'&&round===active())render()
@@ -43,7 +46,6 @@ async function sync(round){
 function poll(){
   if(!book||document.hidden||!net.hasAccess)return
   for(const room of book.rooms){
-    if(room===active()&&page().name==='matcher'&&room.expiresAt<=Date.now()&&!page().ended)render()
     if(room.pending.length||room===active()&&page().name==='matcher')sync(room)
   }
 }
@@ -55,7 +57,7 @@ ui.enterRoom=remote=>{
   let round=book.rooms.find(room=>room.code===remote.code)
   if(!round){
     round={code:remote.code,meals:roomMeals(remote.meals),created:Date.now(),host:remote.host,
-      votes:{},matches:[],pending:[],expiresAt:remote.expiresAt}
+      votes:{},matches:[],pending:[]}
     book.rooms.unshift(round)
   }
   receive(round,remote)
@@ -69,15 +71,30 @@ function keyed(node,key){
 }
 
 function matcher(p){
-  const round=(net.hasAccess&&active())||book.solo,paired=!!round.code
+  const soloHistory=book.soloHistory||[]
+  const round=soloHistory.find(r=>r.id===book.active)||active()||book.solo,paired=!!round.code
+  const snapshot=round!==book.solo
   if(p.last!==round){
     p.last=round;p.positions=new Map();p.moved=null
-    if(paired)sync(round)
+    if(paired&&net.hasAccess)sync(round)
   }
-  const restricted=!paired&&!!(book.omitted.length||book.filters.length)
-  const deck=paired?index(round.meals).meals:p.all?index(book.meals).meals:eligible(book)
-  const expired=paired&&round.expiresAt<=Date.now()
-  p.ended=expired
+  const restricted=!snapshot&&!!(book.omitted.length||book.filters.length)
+  const live=book.solo.all?dinnerIndex(book,true).meals:eligible(book)
+  const source=snapshot?index(round.meals):dinnerIndex(book,book.solo.all)
+  const base=snapshot?source.meals:live
+  const allowed=paired&&round.visible?new Set(round.visible):null
+  const deck=paired?(allowed?base.filter(m=>allowed.has(m.row.id)):base):matches(base,round.filters||[])
+  function filters(){
+    go('filters',{room:{data:{...source,meals:base},choices:round.filters||[],apply:async(choices,results)=>{
+      if(paired){
+        const reply=await net.filter(round.code,choices.length?results.map(m=>m.row.id):null)
+        receive(round,reply)
+      }
+      round.filters=[...choices]
+      p.review=null;p.detail=null;p.link=null
+      save(false)
+    }},expanded:new Set(['Sections'])})
+  }
   const meal=deck.find(m=>!voteFor(round,m.row.id))
   const suggestion=deck.find(m=>m.row.id===round.suggestion)
   const lists={
@@ -112,11 +129,11 @@ function matcher(p){
     else back()
   }
   function show(m){
-    if(paired)navigate({detail:m})
+    if(snapshot)navigate({detail:m})
     else go('recipe',{item:m.row})
   }
   function vote(m,choice,undo=false){
-    if(expired)return
+    round.created??=Date.now()
     const id=m.row.id
     p.moved=p.review&&!undo?{list:p.review,meal:m,choice,previous:voteFor(round,id)}:null
     round.votes[id]=choice
@@ -129,57 +146,91 @@ function matcher(p){
     save(false)
     render({top:!p.review,refocus:p.review&&(undo?'change-'+id:'undo')})
   }
-  const name=paired?status(round):restricted?p.all?'Solo · All meals':'Solo · Dinner selection':'Solo'
-  const caption=expired?name:name+' · '+left+' left'
-  const options=[[caption,null]]
-  if(paired)options.push(['Solo',()=>choose(null)])
-  if(restricted)options.push([p.all?'Use Dinner selection':'Use all meals',()=>{p.all=!p.all;close()}])
-  if(!paired&&Object.keys(round.votes).length)options.push(['New solo round',()=>navigate({confirm:'reset'})])
-  if(net.hasAccess)for(const room of book.rooms)if(room!==round)options.push([facts(status(room),new Date(room.created).toLocaleString()),()=>choose(room.code)])
-  async function invite(){
+  const caption=status(round)+' · '+left+' left'
+  function newSolo(){
+    if(Object.keys(book.solo.votes).length){
+      const ids=new Set(live.map(m=>m.row.id))
+      const sections=book.meals.sections.map(s=>({id:s.id,text:s.text,items:s.items.filter(m=>ids.has(m.id))}))
+      const old={...book.solo,id:'s_'+crypto.randomUUID(),meals:structuredClone({sections})}
+      book.soloHistory=[old,...soloHistory]
+      book.solo={votes:{},order:[],all:old.all}
+    }
+    choose(null)
+  }
+  function rooms(){
+    const saved=[book.solo,...soloHistory,...book.rooms].filter(r=>r!==round&&(r.code||Object.keys(r.votes).length))
+      .sort((a,b)=>(b.created||0)-(a.created||0))
+    const date=r=>r.created?new Date(r.created).toLocaleString():''
+    return box('list',h(status(round)+' · Current'),round.created&&small(date(round)),
+      box('chips',Object.entries(lists).map(([name,group])=>chip(name+' '+group.length,false,
+        ()=>navigate({confirm:null,review:name,detail:null})))),
+      box('row wrap',button(left?'Back to swiping':'Back to round',()=>choose(book.active)),
+        (snapshot||Object.keys(round.votes).length>0)&&button('New solo round',newSolo)),
+      saved.map(r=>{
+        const choices=r.visible?r.visible.map(id=>voteFor(r,id)).filter(Boolean):Object.values(r.votes)
+        const likes=choices.filter(v=>v==='like').length
+        return box('row tear',button([h(status(r)),small(date(r)),small(facts('Likes '+likes,'Discards '+(choices.length-likes),
+          r.code&&'Matches '+r.matches.length))],()=>choose(r.code||r.id||null),'entry'))
+      }))
+  }
+  async function invite(freshRoom){
     if(p.wait)return
     p.wait=true;p.error='';render()
     try{
-      const payload=await shareMeals(book.meals,deck.map(m=>m.row))
-      const votes=Object.fromEntries(deck.filter(m=>voteFor(round,m.row.id)).map(m=>[m.row.id,round.votes[m.row.id]]))
-      const reply=await net.createRoom(payload,votes)
-      ui.enterRoom({...reply,meals:payload})
+      const reuse=!freshRoom&&paired
+      let code=round.code
+      if(!reuse){
+        const selection=freshRoom&&snapshot?live:deck
+        const source=freshRoom?book.meals:round.meals||book.meals
+        const payload=await shareMeals(source,selection.map(m=>m.row))
+        const votes=freshRoom?{}:Object.fromEntries(deck.filter(m=>voteFor(round,m.row.id)).map(m=>[m.row.id,round.votes[m.row.id]]))
+        const reply=await net.createRoom(payload,votes)
+        ui.enterRoom(reply)
+        code=reply.code
+      }
       p.confirm=null;p.detail=null;p.review=null
-      await copy(p,net.link(reply.code))
+      await copy(p,net.link(code))
     }catch(e){p.error=e.message}
     finally{p.wait=false;render()}
   }
   function confirmation(){
-    const reset=p.confirm==='reset'
-    return box('panel stack',h(reset?'New solo round?':'Invite one person?'),
-      reset?'Clear all solo likes and discards. Paired rounds stay as they are.':
-        'Share '+fmt(deck.length,'meal')+', their sections, recipes and available photos for 30 days. Your partner sees only mutual likes.',
-      p.error&&box('error',p.error),p.wait?label('Preparing…'):row(
-        reset?action('Start again',()=>{round.votes={};choose(null)}):action('Copy link',invite),
-        button('Cancel',leave)))
+    return box('stack room-invite',
+      'Anyone with the link can join and host rooms. Everyone must like a meal to match.',
+      p.error&&box('error',p.error),p.wait?label('Preparing…'):[
+        deck.length>0&&[action('Invite to current match',()=>invite(false)),
+          small(paired?'Copy this room’s link for more people.':'Keep your likes and discards.')],
+        (snapshot?live:deck).length?[action('Invite to a fresh room',()=>invite(true)),small('Start with your dinner selection and no votes.')]:
+          small('No meals in your dinner selection. Adjust filters in Suggestions.'),
+        button('Cancel',leave)])
   }
-  const canShare=net.hasAccess&&!expired&&deck.length>0&&(!paired||round.host&&!round.joined)
-  const moved=!p.detail&&!p.confirm&&!expired&&p.moved?.list===p.review?p.moved:null
+  const canShare=net.hasAccess&&(deck.length>0||snapshot&&live.length>0)
+  const moved=!p.detail&&!p.confirm&&p.moved?.list===p.review?p.moved:null
   const undo=moved&&voteFor(round,moved.meal.row.id)===moved.choice&&box('row undo',
     flex(small(moved.meal.row.text+' → '+(moved.choice==='like'?'Likes':'Discards'))),
     keyed(button('Undo',()=>vote(moved.meal,moved.previous,true)),'undo'))
-  const controls=box('controls',header(p.detail?'Recipe':'Dinner Matcher',[],false,'Back',leave),
-    !p.confirm&&box('row wrap',
-      options.length===1?label(caption):selector(caption,options.map(([k],i)=>[k,i===0]),i=>options[i][1]?.()),
-      flex(),!net.hasAccess&&button('Add invite',()=>ui.path.at(-2)?.name==='matcherAccess'?back():go('matcherAccess')),
-      canShare&&!p.link&&button('Copy link',async()=>{
-        if(!paired)return navigate({confirm:'invite'})
-        await copy(p,net.link(round.code));render()
-      })),
-    !p.confirm&&box('chips',Object.entries(lists).map(([name,group])=>{
+  const history=!p.detail&&['Discards','Likes'].includes(p.review)
+  const title=p.confirm==='rooms'?'Room history':p.confirm==='invite'?'Invite to Dinnr':p.detail?'Recipe':'Dinner Matcher'
+  const controls=box('controls',header(title,[],false,'Back',leave),
+    !p.confirm&&!p.detail&&box('row wrap',
+      label(caption),restricted&&button(book.solo.all?'Use suggestion filters':'Use all dinner meals',()=>{
+        book.solo.all=!book.solo.all;save(false);close()
+      }),
+      paired&&allowed&&!round.host&&small('Filtered by host'),
+      flex(),row((!paired||round.host)&&iconButton('sieve','Room filters',filters),
+      !net.hasAccess&&iconButton('invite','Add invite',()=>ui.path.at(-2)?.name==='matcherAccess'?back():go('matcherAccess')),
+      canShare&&iconButton('invite','Invite a partner',()=>navigate({confirm:'invite',link:null})),
+      iconButton('history','Matcher history',()=>navigate({confirm:'rooms',link:null})))),
+    !p.confirm&&!p.detail&&(history||paired)&&box('chips',Object.entries(lists).map(([name,group])=>{
+      if(!history&&name!=='Matches')return null
       const selected=p.review===name&&!p.detail
-      return keyed(chip(name+' '+group.length,selected,()=>selected?close():review(name)),name)
+      return keyed(chip(name+' '+group.length,selected,()=>selected&&name==='Matches'?close():review(name)),name)
     })),
-    expired?small('This round has ended. Your choices are saved here.'):round.error?
+    round.error?
       row(small('Saved here. '+round.error),button('Retry',()=>sync(round))):round.pending?.length?small('Sending choices…'):null,
     canShare&&copied(p),undo)
   const details=m=>facts(m.s.text||'Unfiled',ratingText(m.r))
   function content(){
+    if(p.confirm==='rooms')return rooms()
     if(p.confirm)return confirmation()
     if(p.detail)return sharedRecipe(p.detail.s,p.detail.row)
     if(p.review){
@@ -188,23 +239,23 @@ function matcher(p){
         const change=keyed(button(liked?'Discard':'Like',()=>vote(m,liked?'pass':'like'),liked?'':'green'),'change-'+m.row.id)
         change.setAttribute('aria-description',m.row.text)
         return box('row tear',
-          button([mealImage(m.row),flex(h(m.row.text),small(details(m)),p.review==='Likes'&&round.matches?.includes(m.row.id)&&label('You both liked this'))],()=>show(m),'flex row entry'),
-          !expired&&change)
-      }),box('bottom',button(!left||expired?'Back to round':'Back to swiping',close)))
+          button([mealImage(m.row),flex(h(m.row.text),small(details(m)),p.review==='Likes'&&round.matches?.includes(m.row.id)&&label('Everyone liked this'))],()=>show(m),'flex row entry'),
+          change)
+      }),box('bottom',button(!left?'Back to round':'Back to swiping',close)))
     }
     const current=suggestion||meal
-    if(!current||expired){
+    if(!current){
       const matches=lists.Matches?.length
-      return box('center stack',h(expired?'Round ended':!deck.length?'No meals to swipe':matches?'You’ve found dinner':
+      return box('center stack',h(!deck.length?'No meals to swipe':matches?'You’ve found dinner':
         paired&&round.joined?'No matches yet':'You’ve seen every meal'),
-        !deck.length?restricted&&!p.all?button('Use all meals',()=>{p.all=true;fresh()}):button('Back to Dinner',back):
+        !deck.length?round.filters?.length?button('Adjust filters',filters):restricted&&!book.solo.all?button('Use all dinner meals',()=>{book.solo.all=true;save(false);fresh()}):button('Back to Suggestions',back):
         matches?action('See matches',()=>review('Matches')):
         button(lists.Likes.length?'Review likes':'Review discards',()=>review(lists.Likes.length?'Likes':'Discards')))
     }
     const {row:item,r}=current
     const image=mealImage(item,'hero')
     const card=box('match-card'+(suggestion?' stars':'')+(!image&&!r.ingredients&&!r.steps?' middle':''),
-      suggestion&&el('h2','large-name','You both liked'),
+      suggestion&&el('h2','large-name','Everyone liked'),
       image&&button(image,()=>show(current),'open-photo','Open '+item.text),
       plate(item,details(current),0,()=>show(current),'',false),
       !suggestion&&recipeText(r))

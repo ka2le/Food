@@ -11,7 +11,7 @@ function ownServer(){
   const guide=el('a','android','Cloudflare setup guide')
   guide.href='cloudflare.html'
   return el('details','',el('summary','','Use my own Cloudflare'),box('stack',
-    small('Deploy Food, then paste your private setup link above. Each server has its own meals and room history in this browser. Never paste an API token.'),guide))
+    small('Deploy the Äta? web app, then paste your private setup link above. Each server has its own meals and room history in this browser. Never paste an API token.'),guide))
 }
 function pasteLink(p,matcherOnly=false){
   let input
@@ -38,18 +38,18 @@ function pasteLink(p,matcherOnly=false){
       return
     }
     if(matcherOnly&&(!code||code.startsWith('l_'))){
-      report.textContent='Paste a Food invitation or a Dinner Matcher link.'
+      report.textContent='Paste an Äta? invitation or a Dinner Matcher link.'
       focus(input)
       return
     }
-    if(!code){report.textContent='Paste the full Food link.';focus(input);return}
+    if(!code){report.textContent='Paste the full Äta? link.';focus(input);return}
     location.hash='food='+code
   }
-  input=field(matcherOnly?'Invitation or Matcher link':'Food link',p.draft||'',change,{submit:open,cls:'flex'})
+  input=field(matcherOnly?'Invitation or Matcher link':'Äta? link',p.draft||'',change,{submit:open,cls:'flex'})
   const submit=button('Open',open)
   const paste=button('Paste link',async()=>{
     try{input.value=await navigator.clipboard.readText();change();open()}
-    catch{focus(input);report.textContent='Paste into the Food link field, then open it.'}
+    catch{focus(input);report.textContent='Paste into the Äta? link field, then open it.'}
   })
   change()
   return box('stack',row(input,paste,submit),report)
@@ -57,22 +57,22 @@ function pasteLink(p,matcherOnly=false){
 function matcherAccess(p){
   return [header('Dinner Matcher'),box('stack',
     sectionTitle('heart','Match with someone'),
-    'You’ll need an invitation to match together. Ask someone with access to send you a Food invitation or a Dinner Matcher link.',
+    'You’ll need an invitation to match together. Ask someone with access to send you an Äta? invitation or a Dinner Matcher link.',
     pasteLink(p,true),ownServer(),el('hr'),h('Pick on your own'),
     small('Swipe now and invite someone later. Your choices stay in this browser.'),
     action('Start solo',()=>go('matcher')))]
 }
 function join(p){
   const info=p.info
-  const title={invite:'Food invitation',library:'Shared meals',room:'Dinner Matcher'}[info?.kind]
+  const title={invite:'Äta? invitation',library:'Shared meals',room:'Dinner Matcher'}[info?.kind]
   let android
   if(/Android/i.test(navigator.userAgent)&&p.code){
-    android=el('a','android','Open in Food app')
+    android=el('a','android','Open in Äta?')
     const fallback=encodeURIComponent(net.link(p.code))
     android.href='intent://join/'+net.androidRoute+'#food='+p.code+'#Intent;scheme=foodapp;package=dev.kalle.food;S.browser_fallback_url='+fallback+';end'
   }
   return box('gate stack',icon(info?.kind==='room'?'heart':'bowl','large'),
-    el('h1','',title||'Open Food'),info?.mealCount&&info.mealCount>0?label(fmt(info.mealCount,'meal')):null,
+    el('h1','',title||'Open Äta?'),info?.mealCount&&info.mealCount>0?label(fmt(info.mealCount,'meal')):null,
     info&&small(info.kind==='room'?'Everyone in the room must like a meal to match.':
       info.kind==='library'?'Review the meals and recipes before adding them to your collection.':
       'Keep recipes, pick dinner and invite others.'),
@@ -80,7 +80,7 @@ function join(p){
       'Accepting enables shared Dinner Matcher in this browser. Each setup link invites one device.'),
     p.pending&&label('Opening…'),error(p.error),!p.pending&&info&&action(({invite:'Accept invitation',library:'Review meals',room:'Join Dinner Matcher'})[info.kind],()=>claim(p)),
     !p.pending&&p.code&&!info&&action('Retry',boot),android,
-    !p.pending&&button('Back to Food',()=>start('dinner')))
+    !p.pending&&button('Back to Äta?',()=>start('dinner')))
 }
 async function claim(p){
   if(p.pending)return
@@ -126,7 +126,7 @@ export async function boot(){
     }
     if(location.hash){
       render()
-      if(!p.code)throw Error('This Food link is incomplete.')
+      if(!p.code)throw Error('This Äta? link is incomplete.')
       p.info=await net.preview(p.code)
       if(page()===p){p.pending=false;render()}
     }else start('dinner')
@@ -181,7 +181,7 @@ function share(p){
       small('Includes sections, archived meals, recipes, illustrations and available photos. Your ratings, favourites and history stay here.'),
       small('Anyone with the link can read this copy. The meals are stored in the link itself.'),
       p.target==='meals'&&p.link?copied(p):action(p.pending==='meals'?'Preparing…':'Copy meal link',()=>create('meals')),el('hr')],
-    member&&[sectionTitle('heart','Give access to Food'),
+    member&&[sectionTitle('heart','Give access to Äta?'),
       small('Give one device access to create rooms. To match together, invite from Dinner Matcher.'),
       meals.length>0&&(p.target==='combined'&&p.link?copied(p):button(p.pending==='combined'?'Preparing…':'Copy invite with meals',()=>create('combined')))],
     member&&(p.target==='invite'&&p.link?copied(p):button(p.pending==='invite'?'Preparing…':'Copy setup link',()=>create('invite'))),
@@ -268,7 +268,7 @@ function transfer(p){
     try{await parse(await file.files[0].text())}
     catch(e){p.error=e.message;render()}
   }
-  const input=field('Paste Food JSON',p.raw||'',value=>p.raw=value,{multi:true,cls:'raw'})
+  const input=field('Paste Äta? JSON',p.raw||'',value=>p.raw=value,{multi:true,cls:'raw'})
   return [header('Import Export'),box('stack',p.message&&label(p.message),
     undoTransfer(p),
     small('Files include your illustration choices. Photos stay on this device. Use a meal link to share them.'),
@@ -279,7 +279,7 @@ function transfer(p){
         catch{p.manual=text}
         render()
       }),button('Save file',()=>fileFrom(backup(book)))),
-      p.manual&&field('Copy Food JSON',p.manual,(_,node)=>node.select(),{multi:true,cls:'raw'})),
+      p.manual&&field('Copy Äta? JSON',p.manual,(_,node)=>node.select(),{multi:true,cls:'raw'})),
     box('panel paper',sectionTitle('notebook','Import'),small('Review either list or both'),file,
       row(button('Paste',async()=>{
         try{await parse(await navigator.clipboard.readText())}

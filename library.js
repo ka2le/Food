@@ -81,7 +81,7 @@ function mergeRecipe(row,old,linked){
       assert(/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(next.photo),`Invalid photo for ${row.text}.`)
       next.photo=new Blob([Uint8Array.from(atob(next.photo.split(',')[1]), c=>c.charCodeAt(0))],{type:'image/jpeg'})
     } else {
-      assert(next.photo.startsWith('content://'), 'Photo references must come from Food.')
+      assert(next.photo.startsWith('content://'), 'Use photo references from the Äta? app.')
     }
   }
   if(!linked&&old?.photo instanceof Blob)delete next.photo
@@ -224,7 +224,7 @@ function comparable(data){
 }
 
 export function preview(book,root,linked=false){
-  assert(object(root)&&root.food===1,'Use a Food export, version 1.')
+  assert(object(root)&&root.food===1,'Use a version 1 export from the Äta? app.')
   assert(!('pantry' in root&&'ingredients' in root),'Use just one pantry list.')
   const keys=['meals','pantry','ingredients'].filter(k=>k in root)
   const single='kind' in root
@@ -267,7 +267,7 @@ export function preview(book,root,linked=false){
 }
 
 export async function parseBackup(book,text){
-  assert(text.length<=4e6,'Use a Food export up to 4 million characters.')
+  assert(text.length<=4e6,'Use an Äta? export up to 4 million characters.')
   const data=JSON.parse(text.trim())
   const meals=data.meals??(data.kind==='meals'?data:null)
   if(Array.isArray(meals?.sections)){

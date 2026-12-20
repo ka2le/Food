@@ -45,7 +45,7 @@ export class FoodConnection {
   }
 
   link(code) {
-    if (!CODE.test(code)) throw failure('Check the Food link.')
+    if (!CODE.test(code)) throw failure('Check the Äta? link.')
     return this.site + '#food=' + code
   }
 
@@ -87,7 +87,7 @@ export class FoodConnection {
     try {
       const locks = globalThis.navigator?.locks
       token = locks ? await locks.request(DEVICE, device) : device()
-    } catch { throw failure('Allow site storage to open Food links on this device.') }
+    } catch { throw failure('Allow site storage to open Äta? links on this device.') }
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 60000)
@@ -100,10 +100,10 @@ export class FoodConnection {
       })
       body = await response.json()
     } catch {
-      throw failure('Could not reach Food. Check your connection and try again.')
+      throw failure('Could not reach the Äta? server. Check your connection and try again.')
     } finally { clearTimeout(timer) }
     if (response.status === 401) (this.storage ?? localStorage).removeItem(ACCESS)
-    if (!response.ok) throw failure(body.error || 'Could not open Food. Try again.', response.status)
+    if (!response.ok) throw failure(body.error || 'Could not open the Äta? app. Try again.', response.status)
     if (action === 'accept') {
       try { (this.storage ?? localStorage).setItem(ACCESS, 'yes') }
       catch { throw failure('Allow site storage, then reopen this link.') }

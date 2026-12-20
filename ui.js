@@ -52,7 +52,7 @@ export function save(edit=true,committed){
       store.put({...book,version:book.version+1},'book')
       store.put(book.version+1,'version')
     }
-    tx.onabort=()=>fail(conflict?'Another tab changed Food. Reload to see it. Edits here are unsaved.':
+    tx.onabort=()=>fail(conflict?'Another tab changed your notebook. Reload to see it. Edits here are unsaved.':
       'Changes are unsaved. Check browser storage. '+(tx.error?.message||''),conflict)
     tx.oncomplete=()=>{
       book.version++
@@ -204,7 +204,7 @@ export function render({top=false,restore=false,refocus}={}){
   const html=ui.pages[p.name](p)
   main.className=p.name
   main.replaceChildren(...[html].flat().filter(Boolean))
-  document.title=(main.querySelector('h1')?.textContent||'Suggestions')+' · Food'
+  document.title=(main.querySelector('h1')?.textContent||'Suggestions')+' · Äta?'
   main.querySelectorAll('textarea').forEach(autosize)
   if(!top&&name){
     const next=[...main.querySelectorAll('input,textarea')].find(n=>n.getAttribute('aria-label')===name)

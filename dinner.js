@@ -1,6 +1,7 @@
 import {normalize as norm, family, ideas, items,sectionFor,includedInDinner} from './library.js'
 import {proteins,bases,categories,families} from './vocabulary.js'
 import cuisines from './data/cuisines.json' with {type:'json'}
+import {variation} from './variations.js'
 
 export const cuisineRegions=Object.keys(cuisines.groups)
 const cuisineInfo=new Map()
@@ -130,7 +131,8 @@ export function index(list,omitted=[]){
         Tags:names('Tags',(r.tags||'').split(/[,\n]/)),Complexity:[String(r.complexity||'')],
         Health:[String(r.health||'')],Time:[String(band(+r.minutes))],Rating:[String(score(r))],Effort:[String(difficulty(r))]
       }
-      meals.push({row,s,r,values,search:norm([row.text,s.text,r.ingredients,r.tags,cuisine,grouped,...products].join(' '))})
+      const alternatives=variation(row)?.group.options.map(o=>o.label).join(' ')
+      meals.push({row,s,r,values,search:norm([row.text,s.text,r.ingredients,r.tags,cuisine,grouped,alternatives,...products].join(' '))})
     }
   }
   for(const name of ['Ingredients','Cuisine','Tags'])named[name]=new Map([...named[name]].sort(([a],[b])=>a&&b?a.localeCompare(b,'sv'):a?-1:1))

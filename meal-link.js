@@ -1,6 +1,7 @@
 import recipes from './data/recipes-v2.json' with {type:'json'}
-import {defaults} from './default-meals.js'
+import restaurants from './data/restaurants.json' with {type:'json'}
 import {items,roomMeals,shareMeals} from './library.js'
+import {defaults as version4} from './default-meals.js'
 
 // Each version resolves IDs against its own immutable snapshot.
 // Edits, custom dishes and photos travel in the fragment, never to the server.
@@ -12,7 +13,7 @@ const originals=new Map()
 async function index(version){
   if(!originals.has(version)){
     const data=version===1?(await import('./recipes-v1.json',{with:{type:'json'}})).default:
-      version===2?recipes:defaults
+      version===2?recipes:version===3?{...recipes,sections:[...recipes.sections,...restaurants.sections]}:version4
     const base=roomMeals(data)
     const snapshot=await shareMeals(base,items(base),true)
     originals.set(version,new Map(items(snapshot).map(row=>[row.id,row])))
@@ -21,7 +22,7 @@ async function index(version){
 }
 
 export async function mealLink(site,meals){
-  const version=items(meals).some(row=>row.id.startsWith('mat-chain-')||row.id.startsWith('mat-local-'))?3:2
+  const version=4
   const base=await index(version)
   const sections=meals.sections.map(({id,text,items})=>[id,text,items.map(row=>
     JSON.stringify(row)===JSON.stringify(base.get(row.id))?row.id:row)])
@@ -37,7 +38,7 @@ export async function mealLink(site,meals){
 }
 
 export async function unpackMeals(fragment){
-  const match=fragment.match(/^#meals=([123])\./)
+  const match=fragment.match(/^#meals=([1234])\./)
   if(fragment.length>maxLength||!match)throw Error(invalid)
   try {
     const body=fragment.slice(match[0].length)

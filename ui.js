@@ -248,7 +248,7 @@ window.addEventListener('keydown',e=>{
 })
 export function menu(){
   const places=[
-    ['dinner','Suggestions','bowl'],['pick','Pick for me','cloche'],[ui.hasAccess()?'matcher':'matcherAccess','Dinner Matcher','heart'],
+    ['dinner','Suggestions','bowl'],['pick','Pick for me','cloche'],[ui.hasAccess()?'matcher':'matcherAccess','Dinnr','heart'],
     ['meals','Meals','recipe_book',fmt(book.meals.sections.reduce((n,s)=>n+s.items.length,0),'meal')],
     ['pantry','Pantry','jar',fmt(book.pantry.sections.reduce((n,s)=>n+s.items.length,0),'ingredient')],
     ['shopping','Shopping list','basket']

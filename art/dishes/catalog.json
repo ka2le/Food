@@ -174,5 +174,21 @@
   {"id":"local_croissant","name":"The local bakery"},
   {"id":"local_club_sandwich","name":"The local café"},
   {"id":"local_meatballs","name":"The local lunch spot"},
-  {"id":"local_loaded_fries","name":"The local pub"}
+  {"id":"local_loaded_fries","name":"The local pub"},
+  {"id":"chain_rasta","name":"Rasta"},
+  {"id":"chain_dinners","name":"Dinners"},
+  {"id":"chain_harrys","name":"Harrys"},
+  {"id":"chain_pinchos","name":"Pinchos"},
+  {"id":"local_stew","name":"Husmanskost på kvarterskrogen"},
+  {"id":"local_roast_plate","name":"Söndagsstek på värdshuset"},
+  {"id":"local_fish","name":"Dagens fisk på fiskrestaurangen"},
+  {"id":"local_potato_pancakes","name":"Raggmunk på lunchkrogen"},
+  {"id":"local_cutlet","name":"Gästgiveriet"},
+  {"id":"local_salmon","name":"Lax på skärgårdskrogen"},
+  {"id":"local_toast","name":"Räkmacka på konditoriet"},
+  {"id":"local_egg_hash","name":"Pytt i panna på ölkaféet"},
+  {"id":"local_waffles","name":"Våffelstugan"},
+  {"id":"local_chicken","name":"Lunchbuffé på golfklubben"},
+  {"id":"local_breakfast","name":"Smörgåsbord på herrgården"},
+  {"id":"local_plankstek","name":"Plankstek på stadshotellet"}
 ]

@@ -1,5 +1,5 @@
 import {items,roomMeals} from './library.js'
-import {defaults,upgradeRestaurants,addDefaults,clearDefaults,defaultCounts,fillIllustrations} from './default-meals.js'
+import {defaults,upgradeRecipes,upgradeRestaurants,addDefaults,clearDefaults,defaultCounts,fillIllustrations} from './default-meals.js'
 import {ui,book,page,save,render,sectionTitle,row,box,button,action,small,label,fmt,flex} from './ui.js'
 
 let catalog
@@ -19,8 +19,10 @@ export async function upgradeIllustrations(notebook){
 // The existence of a saved notebook, even an empty one, takes precedence.
 export async function initializeMeals(){
   if(!ui.newNotebook){
-    const updated=upgradeRestaurants(book,await recipes())
-    if(await upgradeIllustrations(book)||updated)save(false)
+    const catalog=await recipes()
+    const mealsUpdated=upgradeRecipes(book,catalog)
+    const updated=upgradeRestaurants(book,catalog)
+    if(await upgradeIllustrations(book)||updated||mealsUpdated)save(false)
     return
   }
   const defaults=await recipes()

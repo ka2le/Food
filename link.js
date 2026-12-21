@@ -38,14 +38,14 @@ function pasteLink(p,matcherOnly=false){
       return
     }
     if(matcherOnly&&(!code||code.startsWith('l_'))){
-      report.textContent='Paste an Äta? invitation or a Dinner Matcher link.'
+      report.textContent='Paste an Äta? invitation or a Dinnr link.'
       focus(input)
       return
     }
     if(!code){report.textContent='Paste the full Äta? link.';focus(input);return}
     location.hash='food='+code
   }
-  input=field(matcherOnly?'Invitation or Matcher link':'Äta? link',p.draft||'',change,{submit:open,cls:'flex'})
+  input=field(matcherOnly?'Invitation or Dinnr link':'Äta? link',p.draft||'',change,{submit:open,cls:'flex'})
   const submit=button('Open',open)
   const paste=button('Paste link',async()=>{
     try{input.value=await navigator.clipboard.readText();change();open()}
@@ -55,16 +55,16 @@ function pasteLink(p,matcherOnly=false){
   return box('stack',row(input,paste,submit),report)
 }
 function matcherAccess(p){
-  return [header('Dinner Matcher'),box('stack',
+  return [header('Dinnr'),box('stack',
     sectionTitle('heart','Match with someone'),
-    'You’ll need an invitation to match together. Ask someone with access to send you an Äta? invitation or a Dinner Matcher link.',
+    'You’ll need an invitation to match together. Ask someone with access to send you an Äta? invitation or a Dinnr link.',
     pasteLink(p,true),ownServer(),el('hr'),h('Pick on your own'),
     small('Swipe now and invite someone later. Your choices stay in this browser.'),
     action('Start solo',()=>go('matcher')))]
 }
 function join(p){
   const info=p.info
-  const title={invite:'Äta? invitation',library:'Shared meals',room:'Dinner Matcher'}[info?.kind]
+  const title={invite:'Äta? invitation',library:'Shared meals',room:'Dinnr'}[info?.kind]
   let android
   if(/Android/i.test(navigator.userAgent)&&p.code){
     android=el('a','android','Open in Äta?')
@@ -77,8 +77,8 @@ function join(p){
       info.kind==='library'?'Review the meals and recipes before adding them to your collection.':
       'Keep recipes, pick dinner and invite others.'),
     info&&small(info.kind==='room'?'Joining lets you host rooms later. Anyone with this link can join.':
-      'Accepting enables shared Dinner Matcher in this browser. Each setup link invites one device.'),
-    p.pending&&label('Opening…'),error(p.error),!p.pending&&info&&action(({invite:'Accept invitation',library:'Review meals',room:'Join Dinner Matcher'})[info.kind],()=>claim(p)),
+      'Accepting enables shared Dinnr in this browser. Each setup link invites one device.'),
+    p.pending&&label('Opening…'),error(p.error),!p.pending&&info&&action(({invite:'Accept invitation',library:'Review meals',room:'Join Dinnr'})[info.kind],()=>claim(p)),
     !p.pending&&p.code&&!info&&action('Retry',boot),android,
     !p.pending&&button('Back to Äta?',()=>start('dinner')))
 }
@@ -182,7 +182,7 @@ function share(p){
       small('Anyone with the link can read this copy. The meals are stored in the link itself.'),
       p.target==='meals'&&p.link?copied(p):action(p.pending==='meals'?'Preparing…':'Copy meal link',()=>create('meals')),el('hr')],
     member&&[sectionTitle('heart','Give access to Äta?'),
-      small('Give one device access to create rooms. To match together, invite from Dinner Matcher.'),
+      small('Give one device access to create rooms. To match together, invite from Dinnr.'),
       meals.length>0&&(p.target==='combined'&&p.link?copied(p):button(p.pending==='combined'?'Preparing…':'Copy invite with meals',()=>create('combined')))],
     member&&(p.target==='invite'&&p.link?copied(p):button(p.pending==='invite'?'Preparing…':'Copy setup link',()=>create('invite'))),
     error(p.error),el('hr'),pasteLink(p),ownServer())]

@@ -1,0 +1,18 @@
+{
+  "mat-chain-dominos": {"id":"mat-chain-rasta","text":"Rasta","recipe":{"v":1,"illustration":"chain_rasta","cuisine":"Svenskt"}},
+  "mat-chain-taco-bell": {"id":"mat-chain-dinners","text":"Dinners","recipe":{"v":1,"illustration":"chain_dinners","cuisine":"Svenskt"}},
+  "mat-chain-five-guys": {"id":"mat-chain-harrys","text":"Harrys","recipe":{"v":1,"illustration":"chain_harrys","cuisine":"Svenskt"}},
+  "mat-chain-shake-shack": {"id":"mat-chain-pinchos","text":"Pinchos","recipe":{"v":1,"illustration":"chain_pinchos","cuisine":"Fusion"}},
+  "mat-local-burger": {"id":"mat-local-kvarterskrog","text":"Husmanskost på kvarterskrogen","recipe":{"v":1,"illustration":"local_stew","cuisine":"Svenskt"}},
+  "mat-local-tacos": {"id":"mat-local-vardshus","text":"Söndagsstek på värdshuset","recipe":{"v":1,"illustration":"local_roast_plate","cuisine":"Svenskt"}},
+  "mat-local-noodle-soup": {"id":"mat-local-fiskrestaurang","text":"Dagens fisk på fiskrestaurangen","recipe":{"v":1,"illustration":"local_fish","cuisine":"Svenskt"}},
+  "mat-local-pho": {"id":"mat-local-lunchkrog","text":"Raggmunk på lunchkrogen","recipe":{"v":1,"illustration":"local_potato_pancakes","cuisine":"Svenskt"}},
+  "mat-local-bibimbap": {"id":"mat-local-gastgiveri","text":"Gästgiveriet","recipe":{"v":1,"illustration":"local_cutlet","cuisine":"Svenskt"}},
+  "mat-local-rice-bowl": {"id":"mat-local-skargardskrog","text":"Lax på skärgårdskrogen","recipe":{"v":1,"illustration":"local_salmon","cuisine":"Svenskt"}},
+  "mat-local-dumplings": {"id":"mat-local-konditori","text":"Räkmacka på konditoriet","recipe":{"v":1,"illustration":"local_toast","cuisine":"Svenskt"}},
+  "mat-local-noodles": {"id":"mat-local-olkafe","text":"Pytt i panna på ölkaféet","recipe":{"v":1,"illustration":"local_egg_hash","cuisine":"Svenskt"}},
+  "mat-local-hummus": {"id":"mat-local-vaffelstuga","text":"Våffelstugan","recipe":{"v":1,"illustration":"local_waffles","cuisine":"Svenskt"}},
+  "mat-local-wings": {"id":"mat-local-golfrestaurang","text":"Lunchbuffé på golfklubben","recipe":{"v":1,"illustration":"local_chicken","cuisine":"Svenskt"}},
+  "mat-local-ribs": {"id":"mat-local-herrgard","text":"Smörgåsbord på herrgården","recipe":{"v":1,"illustration":"local_breakfast","cuisine":"Svenskt"}},
+  "mat-local-fish-chips": {"id":"mat-local-stadshotell","text":"Plankstek på stadshotellet","recipe":{"v":1,"illustration":"local_plankstek","cuisine":"Svenskt"}}
+}

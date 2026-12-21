@@ -1,9 +1,21 @@
 import {family,ideas,items,normalize,notebook} from './library.js'
 import recipes from './data/recipes-v2.json' with {type:'json'}
 import restaurants from './data/restaurants.json' with {type:'json'}
+import replacements from './data/restaurant-replacements.json' with {type:'json'}
+import classics from './data/classics.json' with {type:'json'}
+import {groups,merged,variation} from './variations.js'
 
-// Keep the original snapshot intact for old shared links.
-export const defaults={...recipes,sections:[...recipes.sections,...restaurants.sections]}
+const [places]=restaurants.sections
+export const recipePack={...recipes,sections:recipes.sections.map(section=>{
+  const rows=section.items.filter(row=>!merged.has(row.id)).map(row=>{
+    const group=groups.get(row.id)
+    return group?{id:row.id,text:group.text,recipe:group.recipe}:row
+  })
+  return {...section,items:section.id==='mat-ideas'?[...rows,...classics]:rows}
+})}
+export const defaults={...recipes,sections:[...recipePack.sections,{
+  ...places,items:places.items.map(row=>replacements[row.id]??row)
+}]}
 
 // Only local installation records confer ownership. A matching ID in someone's
 // existing notebook or a shared snapshot must never become removable on its own.
@@ -47,12 +59,75 @@ export function defaultCounts(book,catalog){
   return {total:ids?.length,missing:ids?.filter(id=>!present.has(id)).length,clear}
 }
 
+// Run before the restaurant upgrade, which also refreshes the installed ID list.
+export function upgradeRecipes(book,catalog){
+  const state=book.defaultMeals
+  if(!state?.ids||state.ids.includes(classics[0].id))return false
+  const next=new Map(items(catalog).map(row=>[row.id,row]))
+  const present=new Set([...book.meals.sections,...items(book.meals)].map(row=>row.id))
+  const locations=new Map(book.meals.sections.flatMap(s=>s.items.map(row=>[row.id,{s,row}])))
+  const unchanged=id=>locations.has(id)&&state.owned.get(id)?.signature===fingerprint(locations.get(id).row)
+  const moved=id=>locations.get(id).s.id!==state.owned.get(id).section
+  const changes=new Map()
+  const originalIdeas=new Set(recipes.sections.find(s=>s.id==='mat-ideas').items.map(row=>row.id))
+  for(const [id,group] of groups){
+    if(!unchanged(id))continue
+    const replacement=structuredClone(next.get(id))
+    const siblings=group.merged.filter(unchanged)
+    const preferred=siblings.filter(moved)
+    const slot=!moved(id)&&preferred.length===1?preferred[0]:id
+    // Keep the original ownership section so Clear leaves moved meals alone.
+    state.owned.get(id).signature=fingerprint(replacement)
+    if(slot!==id){
+      Object.assign(replacement.recipe,variation(replacement).swap(group.options[group.merged.indexOf(slot)+1]))
+      changes.set(id,[])
+    }
+    changes.set(slot,[replacement])
+    for(const sibling of siblings){
+      if(sibling!==slot&&moved(sibling))continue
+      if(sibling!==slot)changes.set(sibling,[])
+      state.owned.delete(sibling)
+    }
+  }
+  for(const s of book.meals.sections){
+    s.items=s.items.flatMap(row=>changes.get(row.id)??[row])
+    if(!ideas(s)||!s.items.some(row=>state.owned.get(row.id)?.section===s.id&&originalIdeas.has(row.id)))continue
+    for(const {id} of classics){
+      if(present.has(id))continue
+      const row=next.get(id)
+      s.items.push(structuredClone(row))
+      state.owned.set(id,{section:s.id,signature:fingerprint(row)})
+      present.add(id)
+    }
+  }
+  state.ids=state.ids.filter(id=>!merged.has(id)).concat(classics.map(row=>row.id))
+  return true
+}
+
 // The installed ID list survives Clear and individual deletions. Only extend
 // notebooks that still have earlier defaults, without reloading any missing dishes.
 export function upgradeRestaurants(book,catalog){
   const state=book.defaultMeals
   const source=catalog.sections.find(s=>s.id==='mat-restaurants')
-  if(!state?.ids||state.ids.includes(source.items[0].id))return false
+  if(!state?.ids)return false
+  // Exchange only installed, unchanged places in their original positions.
+  // A new ID keeps the old place's history and shared links separate.
+  if(state.ids.some(id=>Object.hasOwn(replacements,id))){
+    const present=new Set([...book.meals.sections,...items(book.meals)].map(row=>row.id))
+    const next=new Map(source.items.map(row=>[row.id,row]))
+    for(const section of book.meals.sections){
+      section.items=section.items.map(row=>{
+        const replacement=next.get(replacements[row.id]?.id)
+        if(!replacement||present.has(replacement.id)||!untouched(state,section,row))return row
+        state.owned.delete(row.id)
+        state.owned.set(replacement.id,{section:section.id,signature:fingerprint(replacement)})
+        return structuredClone(replacement)
+      })
+    }
+    state.ids=items(catalog).map(row=>row.id)
+    return true
+  }
+  if(state.ids.includes(source.items[0].id))return false
   const prior=new Set(state.ids)
   if(items(book.meals).some(row=>prior.has(row.id))&&
       !book.meals.sections.some(s=>s.id===source.id||equivalent(s,source))){

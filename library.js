@@ -11,6 +11,10 @@ export function setDinnerSection(book,s,on){
   book.omitted=book.omitted.filter(id=>id!==s.id)
 }
 export const items = list => list.sections.flatMap(s=>s.items)
+export function archiveMeal(item,archived){
+  item.checked=archived
+  item.meta={...item.meta,disabled:archived}
+}
 export const sectionFor = (list,id) => list.sections.find(s=>s.items.some(row=>row.id===id))
 export const section = (text, role) => ({id:key(),text,...(role && {role}),items:[]})
 

@@ -197,13 +197,15 @@ function dinner(){
     return draggable(b,s)
   })),book.filters.length>0&&button(filterSummary(book.filters),narrow,'summary'))
   const count=ui.picks.length
+  const matching=new Set(matches(dinnerIndex(book).meals,book.filters).map(m=>m.row.id))
   const wildcard=ui.picks.filter(p=>p.reason==='Wildcard').length>1
   const table=count?box('table stars count'+count+(count>3?' expanded-plates compact-plates':''),
     ui.picks.map((pick,i)=>{
       const {row:item,reason}=pick
       const r=item.recipe||{},s=sectionFor(book.meals,item.id)
       const details=facts(s?.text,duration(r.minutes),effort(r))
-      const plateButton=plate(item,details,i%3,()=>open(item),wildcard&&reason==='Wildcard'?'':reason)
+      const flag=!matching.has(item.id)?pick.fallback?'No more matching':'Outside filters':wildcard&&reason==='Wildcard'?'':reason
+      const plateButton=plate(item,details,i%3,()=>open(item),flag)
       return box('spot pos'+i+(item.text.length>40?' long':''),plateActions(plateButton,pick,i))
     })):
     box('center stack',h(!people.length?'No sections included for dinner':all.every(r=>r.meta?.disabled)?'All meals are archived':people.every(s=>book.omitted.includes(s.id))?'Choose a person or section':'No meals fit yet'),

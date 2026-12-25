@@ -204,7 +204,7 @@ function planDraw(pool){
 function compatible(candidate,others){
   return others.every(other=>!intersects(candidate.types,other.types))
 }
-export function choose(book,pool,current=[],replace=null){
+export function choose(book,pool,current=[],replace=null,fallback=[]){
   const {shown,round}=book.meals.history
   const latest=Math.max(0,...Object.values(shown))
   const last=items(book.meals).filter(r=>shown[r.id]===latest||current.includes(r)).flatMap(dishTypes)
@@ -212,9 +212,11 @@ export function choose(book,pool,current=[],replace=null){
   const listed=new Set(book.shopping.filter(r=>!r.checked).map(r=>product(r.text)))
   const pantry=home(book)
   const sides=row=>labels(bases,new Set(words(row.text+' '+(row.recipe?.ingredients||''))))
-  const candidates=shuffle(pool).map(m=>{
+  const matching=new Set(pool.map(m=>m.row.id))
+  const source=[...pool,...fallback.filter(m=>!matching.has(m.row.id))]
+  const candidates=shuffle(source).map(m=>{
     const seen=Object.hasOwn(shown,m.row.id)?shown[m.row.id]:0
-    return {...m,seen,priority:!seen?0:!round.includes(m.row.id)?1:seen!==latest?2:3,
+    return {...m,matching:matching.has(m.row.id),seen,priority:!seen?0:!round.includes(m.row.id)?1:seen!==latest?2:3,
       types:dishTypes(m.row),sides:sides(m.row),
       bought:filterProducts(m,bought),listed:filterProducts(m,listed),home:filterProducts(m,pantry).length}
   })
@@ -223,11 +225,14 @@ export function choose(book,pool,current=[],replace=null){
     s:sectionFor(book.meals,row.id),types:dishTypes(row),sides:sides(row)
   }))
   const limit=replace?1:3-picked.length
-  let available=candidates.filter(m=>!current.some(r=>norm(r.text)===norm(m.row.text))&&compatible(m,picked))
+  let available=candidates.filter(m=>!current.some(r=>norm(r.text)===norm(m.row.text)))
   const plan=planDraw(available),result=[]
   let hit=true,shop=true
   while(available.length&&result.length<limit){
-    let options=available
+    // Filters outrank variety, section mixing and history. Related dishes are
+    // still valid choices when there are not enough unrelated matches.
+    let options=safe(available,m=>m.matching)
+    options=safe(options,m=>compatible(m,picked))
     if(replace){
       if(!picked.some(m=>family(m.s)))options=safe(options,m=>family(m.s))
       if(picked.length&&distinct(picked.map(m=>m.s)).length===1)options=safe(options,m=>m.s!==picked[0].s)
@@ -257,10 +262,10 @@ export function choose(book,pool,current=[],replace=null){
     let ticket=Math.random()*options.reduce((sum,m)=>sum+weight(m),0)
     const m=options.find(m=>(ticket-=weight(m))<0)||options[0]
     const reason=fav?'Usually a hit':shopping?(m.bought.length?'Checked this week · '+m.bought[0]:'On your list · '+m.listed[0]):m.home?'Have at home match':'Wildcard'
-    picked.push(m); result.push({row:m.row,reason})
-    available=available.filter(n=>compatible(n,[m]))
+    picked.push(m); result.push({row:m.row,reason,...(!m.matching&&{fallback:true})})
+    available=available.filter(n=>norm(n.row.text)!==norm(m.row.text))
   }
-  record(book,result.map(m=>m.row),pool)
+  record(book,result.map(m=>m.row),source)
   return result
 }
 
@@ -278,13 +283,17 @@ export function activePicks(book,picks){
 
 export function drawDinner(book,picks,fillOnly=false){
   const kept=activePicks(book,picks).filter(p=>fillOnly||p.pinned)
-  return kept.length>=3?kept:kept.concat(choose(book,eligible(book),kept.map(p=>p.row)))
+  return kept.length>=3?kept:kept.concat(choose(book,eligible(book),kept.map(p=>p.row),null,suggestionFallback(book)))
 }
+
+// Only Suggestions relaxes positive filters. Explicit ingredient exclusions,
+// selected sections and archived status continue to limit automatic choices.
+const suggestionFallback=book=>matches(dinnerIndex(book).meals,book.filters.filter(c=>c.name==='Avoid'))
 
 export function discardSuggestion(book,picks,item){
   if(!picks.some(p=>p.row===item))return null
   if(picks.length>3)return picks.filter(p=>p.row!==item)
-  const next=choose(book,eligible(book),picks.map(p=>p.row),item)[0]
+  const next=choose(book,eligible(book),picks.map(p=>p.row),item,suggestionFallback(book))[0]
   return next?picks.map(p=>p.row===item?next:p):null
 }
 

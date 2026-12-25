@@ -1,8 +1,9 @@
 import {illustrations} from './dish-art.js'
+import plan from './data/dinner-sections.json' with {type:'json'}
 export {illustrations}
 export const key = () => crypto.randomUUID()
 export const normalize = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g,' ')
-export const family = s => ['family','familjen'].includes(normalize(s.text))
+export const family = s => ['family','family friendly','familjen'].includes(normalize(s.text))
 export const ideas = s => ['ideas to try','att testa'].includes(normalize(s.text))
 export const sectionDishes=new Map([['mat-baking','croissant'],['mat-feasts','roast_plate'],['mat-restaurants','restaurant']])
 export const includedInDinner=(book,s)=>book.dinnerSettings?.get(s.id)??!sectionDishes.has(s.id)
@@ -46,7 +47,7 @@ export function applySectionRemoval(book,plan,undo=false){
 }
 export function notebook(){
   return {
-    meals:{food:1,kind:'meals',title:'Meals',sections:['Family','Person 1','Person 2','Ideas to try'].map(name=>section(name)),history:{shown:{},round:[]}},
+    meals:{food:1,kind:'meals',title:'Meals',sections:plan.sections.map(s=>section(s.text)),history:{shown:{},round:[]}},
     pantry:{food:1,kind:'pantry',title:'Pantry',sections:[section('Usually at home','usually'),section('Often bought','often'),section('Recipe extras','extras')]},
     shopping:[], draws:[], appearance:new Map(), drafts:new Map(), omitted:[], filters:[],
     solo:{votes:{},order:[]}, rooms:[], active:null, version:0

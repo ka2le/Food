@@ -1,7 +1,7 @@
 import recipes from './data/recipes-v2.json' with {type:'json'}
 import restaurants from './data/restaurants.json' with {type:'json'}
 import {items,roomMeals,shareMeals} from './library.js'
-import {defaults as version4} from './default-meals.js'
+import {version4} from './default-meals.js'
 
 // Each version resolves IDs against its own immutable snapshot.
 // Edits, custom dishes and photos travel in the fragment, never to the server.

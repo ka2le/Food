@@ -279,6 +279,11 @@ summary{padding:12px 0;color:var(--tomato);cursor:pointer}
  .dinner .single:has(>:nth-child(6)){gap:1px}
  .dinner .single:has(>:nth-child(6)) .person-name{font-size:.8125rem;padding-inline:1px;letter-spacing:-.015em}
 }
+@container (max-width:345px){
+ .dinner .people.single:has(>:nth-child(4)){flex-wrap:wrap}
+ .dinner .single:has(>:nth-child(4)) .person{flex:1 1 min-content}
+ .dinner .single:has(>:nth-child(5)) .person{flex-basis:26%;min-width:min-content}
+}
 @container (max-width:325px){
  .dinner .single:has(>:nth-child(6)) .person{min-width:42px}
  .dinner .single:has(>:nth-child(6)) .person-name{font-size:.75rem;letter-spacing:-.03em}

@@ -1,4 +1,5 @@
-import {family,ideas,items,normalize,notebook} from './library.js'
+import {family,ideas,items,normalize,notebook,sectionDishes} from './library.js'
+import plan from './data/dinner-sections.json' with {type:'json'}
 import recipes from './data/recipes-v2.json' with {type:'json'}
 import restaurants from './data/restaurants.json' with {type:'json'}
 import replacements from './data/restaurant-replacements.json' with {type:'json'}
@@ -6,16 +7,23 @@ import classics from './data/classics.json' with {type:'json'}
 import {groups,merged,variation} from './variations.js'
 
 const [places]=restaurants.sections
-export const recipePack={...recipes,sections:recipes.sections.map(section=>{
+// Keep the original text for compact v4 links, which encode only a dish ID.
+const originalSections=recipes.sections.map(section=>{
   const rows=section.items.filter(row=>!merged.has(row.id)).map(row=>{
     const group=groups.get(row.id)
     return group?{id:row.id,text:group.text,recipe:group.recipe}:row
   })
   return {...section,items:section.id==='mat-ideas'?[...rows,...classics]:rows}
-})}
-export const defaults={...recipes,sections:[...recipePack.sections,{
-  ...places,items:places.items.map(row=>replacements[row.id]??row)
-}]}
+})
+const restaurantsSection={...places,items:places.items.map(row=>replacements[row.id]??row)}
+export const version4={...recipes,sections:[...originalSections,restaurantsSection]}
+const dishes=new Map(items(version4).map(row=>[row.id,row]))
+const dinners=plan.sections.map(section=>({...section,items:section.items.map(id=>{
+  const row=dishes.get(id)
+  return plan.titles[id]?{...row,text:plan.titles[id]}:row
+})}))
+export const recipePack={...recipes,sections:[...dinners,...originalSections.filter(s=>sectionDishes.has(s.id))]}
+export const defaults={...recipes,sections:[...recipePack.sections,restaurantsSection]}
 
 // Only local installation records confer ownership. A matching ID in someone's
 // existing notebook or a shared snapshot must never become removable on its own.

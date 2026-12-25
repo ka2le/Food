@@ -1,6 +1,7 @@
 import {normalize as norm, family, ideas, items,sectionFor,includedInDinner} from './library.js'
 import {proteins,bases,categories,families} from './vocabulary.js'
 import cuisines from './data/cuisines.json' with {type:'json'}
+import plan from './data/dinner-sections.json' with {type:'json'}
 import {variation} from './variations.js'
 
 export const cuisineRegions=Object.keys(cuisines.groups)
@@ -18,7 +19,7 @@ const cuisineName=name=>cuisineInfo.get(norm(name))?.name==='Scandinavian'?'Scan
 export function cuisineOf(row){
   if(row.recipe?.cuisine!=null)return row.recipe.cuisine
   const pair=cuisines.defaults[row.id]
-  return row.recipe&&pair?.[0]===row.text?pair[1]:''
+  return row.recipe&&pair&&(pair[0]===row.text||plan.titles[row.id]===row.text)?pair[1]:''
 }
 export function healthRange(choices){
   const choice=choices.find(c=>c.name==='Health')

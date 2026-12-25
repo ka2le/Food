@@ -2,7 +2,8 @@ import {key,section,sectionRemoval,applySectionRemoval,family,items,normalize,in
 import {dinnerIndex} from './dinner.js'
 import {looks} from './vocabulary.js'
 import {cuisineRegions,cuisineFlag,cuisineRegion,healthRange,withHealth} from './dinner.js'
-import {filterSummary,cuisineOf,index,distinct,matches,toggle,lines,ratings,score,duration,efforts,shuffle,ingredientGroup,groups,rate} from './dinner.js'
+import {filterSummary,cuisineOf,index,distinct,matches,toggle,lines,ratings,score,duration,efforts,ingredientGroup,groups} from './dinner.js'
+import {mealRound,restaurant,sectionKey} from './meal-round.js'
 import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,iconButton,fmt,header,dishIcon,facts,field,focus,check,tip,colored,portrait,appearance,icon,menu,selector} from './ui.js'
 
 const mealViews={Sections:'recipe_book',Alphabetical:'alphabetical',Cuisine:'cuisine',Effort:'effort',Health:'health'}
@@ -292,7 +293,7 @@ function meals(p){
   const data=index(book.meals)
   const results=matches(data.meals,choices,query)
   const filtered=!!query||!!choices.length
-  const openDeck=name=>go(name,{filtered:filtered&&results.length?new Set(results.map(m=>m.row.id)):null})
+  const openDeck=name=>go(name,{query,choices})
   const adding=facet==='Sections'&&!filtered
   const archived=items(book.meals).filter(r=>r.meta?.disabled)
   const browsing=filtered||!adding||!!data.meals.length||!!archived.length
@@ -600,8 +601,6 @@ function deckCard(item,s){
   return colored(box('rating-card',body,eye),s)
 }
 
-const restaurant=s=>s.id==='mat-restaurants'||['restaurants','restauranger'].includes(normalize(s.text))
-
 function mealDeck(p){
   const rating=p.name==='rating'
   const verb=rating?'rate':'sort'
@@ -609,83 +608,58 @@ function mealDeck(p){
   const hidden=book.hiddenSortTargets??new Set(sections.filter(restaurant).map(s=>s.id))
   const targets=sections.filter(s=>!hidden.has(s.id))
   const missing=rating?[]:sections.filter(s=>hidden.has(s.id))
-  const sources=[null,...(p.filtered?['filtered']:[]),...sections]
-  const sourceName=s=>s==='filtered'?'Filtered meals':s?sectionLabel(s):'All meals'
-  const active=new Map()
-  for(const s of sections)for(const item of s.items)if(item.text.trim()&&!item.meta?.disabled)active.set(item,s)
-
-  // Keep the session across source changes and visits to a recipe, independently for each mode.
-  function includes(item){
-    if(!active.has(item))return false
-    if(p.source==='filtered')return p.filtered.has(item.id)
-    return p.source?active.get(item)===p.source:!restaurant(active.get(item))
-  }
-  function start(source){
-    p.source=source
-    p.cursor=0
-    p.undo=null
-    const eligible=[...active.keys()].filter(includes)
-    p.empty=!eligible.length
-    const rated=item=>rating&&!!score(item.recipe||{})
-    p.queue=shuffle(eligible.filter(item=>!p.skipped.has(item.id)))
-      .sort((a,b)=>Number(p.previous.has(a.id))-Number(p.previous.has(b.id))||Number(rated(a))-Number(rated(b)))
-  }
-  if(!p.skipped){
-    const key=rating?'skippedRatingMeals':'skippedSortMeals'
-    p.previous=book[key]??new Set()
-    p.skipped=book[key]=new Set()
-    if(p.previous.size)save(false)
-    start(rating&&p.filtered?'filtered':null)
-  }
-  while(p.cursor<p.queue.length&&!includes(p.queue[p.cursor]))p.cursor++
-  const item=p.queue[p.cursor],source=active.get(item)
-  const undo=p.undo
-  function choose(target){
-    const index=p.cursor++
-    p.undo=null
-    if(target==='skip'){
-      p.skipped.add(item.id)
-      save(false)
-    }else if(target==='archive'){
-      p.undo={index,item,source,target}
-      archiveMeal(item,true)
-      save()
-    }else if(rating){
-      p.undo={index,item,target,prior:score(item.recipe||{})}
-      rate(item,target)
-      save()
-    }else if(target!==source){
-      p.undo={index,item,source,target,at:source.items.indexOf(item),owned:book.defaultMeals?.owned.get(item.id)}
-      moveItem(item,target)
-      window.scrollTo(0,0)
-      return
-    }
+  const deck=mealRound(book,p.name,p.query,p.choices)
+  const {round,history,rows,reviewing}=deck
+  if(deck.dirty)save(false)
+  const {item,s:source}=deck.current||{}
+  const refresh=(edited=false)=>{
+    save(edited)
     render({top:true})
   }
+  function choose(target){
+    if(!rating&&typeof target==='object'&&source!==target)sections.forEach(appearance)
+    deck.choose(target)
+    refresh(target!=='skip'&&target!==source)
+  }
   function receipt(){
-    if(!undo)return
-    const {item,source,target,index}=undo
-    let description
-    if(target==='archive'){
-      if(!item.meta?.disabled||!source.items.includes(item))return
-      description=facts(item.text,'Archived')
-    }else if(rating){
-      if(!active.has(item)||score(item.recipe||{})!==target)return
-      description=facts(item.text,ratings[target])
-    }else{
-      if(active.get(item)!==target)return
-      description=item.text+' → '+sectionLabel(target)
-    }
-    return row(flex(small(description)),button('Undo',()=>{
-      if(target==='archive')archiveMeal(item,false)
-      else if(rating)rate(item,undo.prior)
-      else{
-        target.items.splice(target.items.indexOf(item),1)
-        source.items.splice(undo.at,0,item)
-        if(undo.owned!==undefined)book.defaultMeals.owned.set(item.id,undo.owned)
-      }
-      p.cursor=index;p.undo=null;edit()
+    const u=round.undo
+    if(!u)return
+    const {item,s}=rows.get(u.id)
+    const result={archive:'Archived',skip:'Skipped',rate:ratings[u.after],
+      move:'→ '+sectionLabel(s),keep:'Kept in '+sectionLabel(s)}[u.kind]
+    return row(flex(small(facts(item.text,result))),button('Undo',()=>{
+      deck.undo()
+      refresh(!['skip','keep'].includes(u.kind))
     }))
+  }
+  function review(ids){
+    p.fromHistory=p.browsing
+    p.browsing=false
+    round.review=ids
+    refresh()
+  }
+  function leave(){
+    if(p.browsing){p.browsing=false;render({top:true})}
+    else if(reviewing){
+      p.browsing=p.fromHistory
+      round.review=[]
+      refresh()
+      if(p.browsing)window.scrollTo(0,p.skippedScroll||0)
+    }else back()
+  }
+  const unrated=id=>!score(rows.get(id).item.recipe||{})
+  if(p.browsing){
+    function group(name,ids){
+      if(!ids.length)return
+      return box('list',h(facts(name,ids.length)),ids.map(id=>{
+        const {item,s}=rows.get(id)
+        return button([dishIcon(item),flex(h(item.text),small(facts(sectionLabel(s),rating&&ratings[score(item.recipe||{})]))),'›'],
+          ()=>{p.skippedScroll=window.scrollY;review([id])},'entry row tear','Revisit '+item.text)
+      }))
+    }
+    return [header('Skipped meals',[],false,'Back',leave),box('stack',
+      !history.length&&small('No skipped meals here'),
+      rating?[group('Unrated',history.filter(unrated)),group('Already rated',history.filter(id=>!unrated(id)))]:group('To sort',history))]
   }
   function toggleTarget(s){
     toggleSet(hidden,s.id)
@@ -695,16 +669,34 @@ function mealDeck(p){
   }
   const add=missing.length>0&&iconButton('add_suggestion','Add sections back',()=>{p.adding=!p.adding;render()})
   if(add)add.setAttribute('aria-expanded',!!p.adding)
-  const scope=selector(sourceName(p.source),sources.map(s=>[sourceName(s),p.source===s]),i=>{
-    start(sources[i]);render({top:true})
+  const scopes=new Map([['all',sections.some(restaurant)?'Non-restaurant meals':'All meals']])
+  if(deck.context)scopes.set('filtered','Filtered meals')
+  for(const s of sections)scopes.set(sectionKey(s),sectionLabel(s))
+  const restart=()=>{deck.restart();refresh()}
+  const options=[...scopes].map(([key,title])=>[title,deck.scope===key])
+  if(deck.eligible.size&&(round.seen.length||history.length))options.push(['New round',false])
+  const scope=selector(scopes.get(deck.scope),options,i=>{
+    if(i===scopes.size)return restart()
+    p.targetScroll=0
+    deck.switchTo([...scopes.keys()][i])
+    refresh()
   })
   scope.querySelector('select').dataset.focusKey='deck-source'
-  const top=[header(rating?'Rate meals':'Sort meals',[add]),
+  const top=[header(rating?'Rate meals':'Sort meals',[add],false,'Back',leave),
     p.adding&&missing.length>0&&box('chips',missing.map(s=>button(sectionLabel(s),()=>{
       p.adding=false;toggleTarget(s)
     },'chip','Restore '+sectionLabel(s)))),
-    row(flex(scope),item&&label((p.cursor+1)+' / '+p.queue.length))]
-  if(!item)return [...top,receipt(),box('stack',h((p.empty?'No meals to ':'No more meals to ')+verb),button('Back to Meals',back))]
+    row(flex(scope),reviewing?button('Back to round',()=>review([])):
+      history.length>0&&button('Skipped '+history.length,()=>{p.browsing=true;render({top:true})}),
+      item&&!reviewing&&label((round.seen.length+1)+' / '+(round.seen.length+round.pending.length)))]
+  if(!item){
+    const waiting=rating?history.filter(unrated):history
+    const empty=!round.seen.length&&!history.length
+    return [...top,receipt(),box('stack',h(empty?'No meals to '+verb:'End of this round'),
+      waiting.length>0&&button((rating?'Review unrated':'Review skipped')+' ('+waiting.length+')',()=>review(waiting)),
+      waiting.length<history.length&&small((history.length-waiting.length)+' skipped with a rating'),
+      deck.eligible.size>0&&button('New round',restart),button('Back to Meals',back))]
+  }
   function tile(target,content,name){
     const node=button(content,()=>choose(target),'sort-target',name)
     node.dropTarget=target
@@ -733,10 +725,14 @@ function mealDeck(p){
   const hint=rating?'Drag or tap to rate':targets.length?'Drag or tap to sort · Hold a section to hide it':'Tap + to add sections'
   const choices=rating?ratings.slice(1).map((text,i)=>tile(i+1,text)):targets.map(slot)
   const last=receipt()
+  const grid=box('sort-grid',choices)
+  grid.onscroll=()=>{if(grid.isConnected)p.targetScroll=grid.scrollTop}
+  if(p.targetScroll)requestAnimationFrame(()=>{if(grid.isConnected)grid.scrollTop=p.targetScroll})
   return [...top,box('sort-table',
     box('deck-actions',tile('archive','Archive'),tile('skip','Skip')),
     deckDrag(deckCard(item,source),choose),
-    box('sort-grid',last,(!last||!choices.length)&&small(hint),choices))]
+    box('sort-destinations',box('sort-feedback',last||small(hint)),
+      last&&!choices.length&&small(hint),grid))]
 }
 
 function deckDrag(card,choose){
@@ -777,7 +773,13 @@ function deckDrag(card,choose){
   function preview(){
     if(!card.isConnected)return
     const y=pointer.clientY
-    if(y<90||y>innerHeight-42){
+    const grid=origin.parentNode.querySelector('.sort-grid')
+    const area=grid.getBoundingClientRect()
+    if(grid.scrollHeight>grid.clientHeight&&pointer.clientX>=area.left&&pointer.clientX<=area.right&&
+        y>=area.top-6&&y<=area.bottom+12&&(y<area.top+20||y>area.bottom-20)){
+      grid.scrollTop+=y<area.top+20?-5:5
+      moveCard()
+    }else if(y<90||y>innerHeight-42){
       window.scrollBy(0,y<90?-8:8)
       moveCard()
     }

@@ -83,6 +83,58 @@ function keyed(node,key){
   return node
 }
 
+function results(round,deck){
+  const lists={
+    Discards:deck.filter(m=>voteFor(round,m.row.id)==='pass'),
+    Likes:deck.filter(m=>voteFor(round,m.row.id)==='like')
+  }
+  if(round.code)lists.Matches=deck.filter(m=>round.matches.includes(m.row.id))
+  return lists
+}
+
+function visibleDeck(round,base){
+  if(!round.code)return round.filters?.length?matches(base,round.filters):base
+  if(!round.visible)return base
+  const allowed=new Set(round.visible)
+  return base.filter(m=>allowed.has(m.row.id))
+}
+
+// Most saved rounds need only the voted rows. Avoid building a full search
+// index per room when scrolling through a long history.
+function savedResults(round,live){
+  if(round===book.solo)return results(round,visibleDeck(round,live))
+  if(!round.code&&round.filters?.length)return results(round,visibleDeck(round,index(round.meals).meals))
+  const rows=[]
+  const matched=new Set(round.matches)
+  for(const s of round.meals.sections)for(const row of s.items){
+    if(!row.meta?.disabled&&(voteFor(round,row.id)||matched.has(row.id)))rows.push({s,row,r:row.recipe||{}})
+  }
+  return results(round,visibleDeck(round,rows))
+}
+
+const details=m=>facts(m.s.text||'Unfiled',ratingText({...m.r,cuisine:cuisineOf(m.row)}))
+function resultRow(m,matched,open,change){
+  return box('row tear',
+    button([mealImage(m.row),flex(h(m.row.text),small(details(m)),matched&&label('Everyone liked this'))],open,'flex row entry'),
+    change)
+}
+
+// Reading a saved ballot must not activate it, change its order or sync its room.
+ui.pages.roundPreview=p=>{
+  const {round,lists,tab}=p
+  function select(name){
+    p.positions.set(tab,window.scrollY)
+    p.tab=name
+    render({top:true})
+    window.scrollTo(0,p.positions.get(name)||0)
+  }
+  return [header(status(round),[button('Resume',p.resume)]),
+    box('chips',Object.entries(lists).map(([name,group])=>chip(name+' '+group.length,tab===name,()=>select(name)))),
+    box('list',!lists[tab].length&&h('No '+tab.toLowerCase()+' yet'),
+      lists[tab].map(m=>resultRow(m,tab==='Likes'&&round.matches?.includes(m.row.id),
+        ()=>go('previewRecipe',{s:m.s,item:m.row}))))]
+}
+
 function matcher(p){
   const soloHistory=book.soloHistory||[]
   const round=soloHistory.find(r=>r.id===book.active)||active()||book.solo,paired=!!round.code
@@ -96,8 +148,7 @@ function matcher(p){
   const live=book.solo.all?dinnerIndex(book,true).meals:eligible(book)
   const source=snapshot?index(round.meals):dinnerIndex(book,book.solo.all)
   const base=snapshot?source.meals:live
-  const allowed=paired&&round.visible?new Set(round.visible):null
-  const deck=paired?(allowed?base.filter(m=>allowed.has(m.row.id)):base):matches(base,round.filters||[])
+  const deck=visibleDeck(round,base)
   function filters(){
     go('filters',{room:{data:{...source,meals:base},choices:round.filters||[],apply:async(choices,results)=>{
       if(paired){
@@ -111,11 +162,7 @@ function matcher(p){
   }
   const [meal,next]=nextCards(round,source.meals,deck)
   const suggestion=deck.find(m=>m.row.id===round.suggestion)
-  const lists={
-    Discards:deck.filter(m=>voteFor(round,m.row.id)==='pass'),
-    Likes:deck.filter(m=>voteFor(round,m.row.id)==='like')
-  }
-  if(paired)lists.Matches=deck.filter(m=>round.matches.includes(m.row.id))
+  const lists=results(round,deck)
   const left=deck.length-lists.Discards.length-lists.Likes.length
   const fresh=()=>render({top:true})
   // Keep the card and each list at their own reading position, including after inspecting a recipe.
@@ -129,9 +176,11 @@ function matcher(p){
   }
   const close=()=>navigate({review:null,detail:null})
   const review=name=>navigate({review:name,detail:null})
-  function choose(code){
+  function choose(code,fromPreview=false){
     book.active=code;p.link=null;p.confirm=null;p.detail=null;p.review=null;p.moved=null
-    save(false);fresh()
+    save(false)
+    if(fromPreview){p.scroll=0;back()}
+    else fresh()
   }
   function keep(){round.suggestion=null;save(false);fresh()}
   function leave(){
@@ -181,10 +230,15 @@ function matcher(p){
       box('row wrap',button(left?'Back to swiping':'Back to round',()=>choose(book.active)),
         (snapshot||Object.keys(round.votes).length>0)&&button('New solo round',newSolo)),
       saved.map(r=>{
-        const choices=r.visible?r.visible.map(id=>voteFor(r,id)).filter(Boolean):Object.values(r.votes)
-        const likes=choices.filter(v=>v==='like').length
-        return box('row tear',button([h(status(r)),small(date(r)),small(facts('Likes '+likes,'Discards '+(choices.length-likes),
-          r.code&&'Matches '+r.matches.length))],()=>choose(r.code||r.id||null),'entry'))
+        const code=r.code||r.id||null
+        const lists=savedResults(r,live)
+        const preview=tab=>go('roundPreview',{round:r,lists,tab,positions:new Map(),resume:()=>choose(code,true)})
+        return box('saved-round tear',
+          button([flex(h(status(r)),small(date(r))),label('Resume ›')],()=>choose(code),'row entry'),
+          box('chips',Object.entries(lists).map(([name,group])=>{
+            const count=name+' '+group.length
+            return button(count,()=>preview(name),'chip',facts('Preview '+count,status(r),date(r)))
+          })))
       }))
   }
   async function invite(freshRoom){
@@ -229,7 +283,7 @@ function matcher(p){
       label(caption),restricted&&button(book.solo.all?'Use suggestion filters':'Use all dinner meals',()=>{
         book.solo.all=!book.solo.all;save(false);close()
       }),
-      paired&&allowed&&!round.host&&small('Filtered by host'),
+      paired&&round.visible&&!round.host&&small('Filtered by host'),
       flex(),row((!paired||round.host)&&iconButton('sieve','Room filters',filters),
       !net.hasAccess&&iconButton('invite','Add invite',()=>ui.path.at(-2)?.name==='matcherAccess'?back():go('matcherAccess')),
       canShare&&iconButton('invite','Invite a partner',()=>navigate({confirm:'invite',link:null})),
@@ -242,7 +296,7 @@ function matcher(p){
     round.error?
       row(small('Saved here. '+round.error),button('Retry',()=>sync(round))):round.pending?.length?small('Sending choices…'):null,
     canShare&&copied(p),undo)
-  const details=m=>facts(m.s.text||'Unfiled',ratingText({...m.r,cuisine:cuisineOf(m.row)}))
+
   function content(){
     if(p.confirm==='rooms')return rooms()
     if(p.confirm)return confirmation()
@@ -252,9 +306,7 @@ function matcher(p){
       return box('list',!group.length&&h('No '+p.review.toLowerCase()+' yet'),group.map(m=>{
         const change=keyed(button(liked?'Discard':'Like',()=>vote(m,liked?'pass':'like'),liked?'':'green'),'change-'+m.row.id)
         change.setAttribute('aria-description',m.row.text)
-        return box('row tear',
-          button([mealImage(m.row),flex(h(m.row.text),small(details(m)),p.review==='Likes'&&round.matches?.includes(m.row.id)&&label('Everyone liked this'))],()=>show(m),'flex row entry'),
-          change)
+        return resultRow(m,p.review==='Likes'&&round.matches?.includes(m.row.id),()=>show(m),change)
       }),box('bottom',button(!left?'Back to round':'Back to swiping',close)))
     }
     const current=suggestion||meal

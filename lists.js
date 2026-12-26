@@ -5,7 +5,7 @@ import {looks} from './vocabulary.js'
 import {cuisineRegions,cuisineFlag,cuisineRegion,healthRange,withHealth} from './dinner.js'
 import {filterSummary,cuisineOf,index,distinct,matches,toggle,lines,ratings,score,duration,efforts,ingredientGroup,groups} from './dinner.js'
 import {mealRound,restaurant,sectionKey} from './meal-round.js'
-import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,iconButton,fmt,header,dishIcon,facts,field,focus,check,tip,colored,portrait,appearance,icon,menu,selector} from './ui.js'
+import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,iconButton,fmt,header,dishIcon,facts,field,focus,check,tip,colored,portrait,appearance,icon,menu,selector,flagIcon} from './ui.js'
 
 const mealViews={Sections:'recipe_book',Alphabetical:'alphabetical',Cuisine:'cuisine',Effort:'effort',Health:'health'}
 const ordered=['Rating','Ingredients','Avoid','Time','Sections','Complexity']
@@ -390,14 +390,7 @@ function cuisineTitle(id,text){
   if(!pairs)return (flag+' '+text).trim()
   const icons=pairs.map(pair=>{
     const code=Array.from(pair,c=>String.fromCharCode(c.codePointAt(0)-0x1f1e6+65)).join('')
-    const ns='http://www.w3.org/2000/svg'
-    const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use')
-    svg.setAttribute('class','cuisine-flag')
-    svg.setAttribute('viewBox','0 0 24 16')
-    svg.setAttribute('aria-hidden','true')
-    use.setAttribute('href','art/flags.svg#'+code)
-    svg.append(use)
-    return svg
+    return flagIcon(code,'cuisine-flag')
   })
   return el('span','cuisine-title',icons,' '+text)
 }

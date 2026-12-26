@@ -467,7 +467,7 @@ body:has(main.dinner) #notice:not(:has(button)){pointer-events:none}
 .meal-views [data-tip]:nth-child(-n+2)::after{left:0;right:auto}
 .meal-views [data-tip]:nth-child(3)::after{left:50%;translate:-50%}
 
-.menu-row.language{padding-inline-start:62px;font-weight:600;flex-wrap:wrap;gap:4px 12px}
-.menu-row.language .flex{flex:1 1 auto}
+.menu-row.language{width:60px;align-items:center;justify-content:center}
+.language-flag{width:27px;height:18px;border-radius:2px;box-shadow:0 0 0 2px #4f2f1d;overflow:hidden}
 html[lang=sv] .single .person-name{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 html[lang=sv] .meals header h1{font-size:clamp(1.05rem,5.6vw,1.6rem);overflow-wrap:normal;min-width:max-content}

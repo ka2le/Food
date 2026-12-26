@@ -101,6 +101,16 @@ export const chip=(text,on,click)=>{
   b.setAttribute('aria-pressed',!!on)
   return b
 }
+export function flagIcon(code,cls){
+  const ns='http://www.w3.org/2000/svg'
+  const svg=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use')
+  svg.setAttribute('class',cls)
+  svg.setAttribute('viewBox','0 0 24 16')
+  svg.setAttribute('aria-hidden','true')
+  use.setAttribute('href','art/flags.svg#'+code)
+  svg.append(use)
+  return svg
+}
 export function icon(name,cls=''){
   const img=el('img','icon '+cls)
   img.src='art/'+name+'.svg'
@@ -269,9 +279,9 @@ export function menu(){
       go(name,name==='pick'?{step:1,answers:[],prompts:[]}:{})
     },'menu-row row'+(active?' selected':''))
   }
-  const picker=selector(language==='sv'?'Svenska':'English',[['Svenska',language==='sv'],['English',language==='en']],i=>{
-    try{chooseLanguage(i?'en':'sv')}catch{
-      picker.querySelector('select').value=language==='sv'?'0':'1'
+  const toEnglish=language==='sv'
+  const flag=button(flagIcon(toEnglish?'GB':'SE','language-flag'),()=>{
+    try{chooseLanguage(toEnglish?'en':'sv')}catch{
       dialog.querySelector('.language-error')?.remove()
       dialog.append(box('error language-error',tr('Language could not be saved. Allow site storage and try again.')))
       return
@@ -280,15 +290,13 @@ export function menu(){
     render()
     menu()
     dialog.scrollTop=offset
-    dialog.querySelector('select').focus({preventScroll:true})
-  })
-  picker.querySelector('select').setAttribute('aria-label',tr('Language'))
+    dialog.querySelector('.language').focus({preventScroll:true})
+  },'menu-row language',toEnglish?tr('Switch to English'):tr('Switch to Swedish'))
   dialog.setAttribute('aria-label',tr('Menu'))
-  dialog.replaceChildren(...places.map(item=>entry(item,true)),el('hr'),label(tr('Settings')),...settings.map(item=>entry(item,false)),
-    box('menu-row row language',flex(tr('Language')),picker))
+  dialog.replaceChildren(...places.map(item=>entry(item,true)),el('hr'),label(tr('Settings')),...settings.map(item=>entry(item,false)),flag)
   if(!dialog.open)dialog.showModal()
 }
-dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
+dialog.onclick=e=>{if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
 export function header(title,actions=[],root=false,returnLabel=tr('Back'),leave=back){
   const titleNode=el('h1','flex',title)
   titleNode.tabIndex=-1

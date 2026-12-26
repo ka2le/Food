@@ -1,3 +1,4 @@
+import {tr,language,sectionName,mealName} from './language.js'
 import {roomMeals,shareMeals} from './library.js'
 import {index,eligible,dinnerIndex,matches,shuffle,cuisineOf} from './dinner.js'
 import {ui,book,page,save,render,go,back,el,box,row,flex,small,label,h,button,action,chip,header,iconButton,mealImage,ratingText,facts} from './ui.js'
@@ -6,7 +7,7 @@ import {net,copy,copied} from './link.js'
 import {sharedRecipe} from './recipe.js'
 
 const active=()=>book.rooms.find(room=>room.code===book.active)
-const status=room=>!room.code?'Solo':room.joined?(room.participants||2)+' people':'Waiting for others'
+const status=room=>!room.code?tr('Solo'):room.joined?(room.participants||2)+tr(' people'):tr('Waiting for others')
 const voteFor=(round,id)=>Object.hasOwn(round.votes,id)?round.votes[id]:null
 
 // Each device keeps its own queue. Filters and history never reorder the notebook.
@@ -112,10 +113,10 @@ function savedResults(round,live){
   return results(round,visibleDeck(round,rows))
 }
 
-const details=m=>facts(m.s.text||'Unfiled',ratingText({...m.r,cuisine:cuisineOf(m.row)}))
+const details=m=>facts(sectionName(m.s),ratingText({...m.r,cuisine:cuisineOf(m.row)}))
 function resultRow(m,matched,open,change){
   return box('row tear',
-    button([mealImage(m.row),flex(h(m.row.text),small(details(m)),matched&&label('Everyone liked this'))],open,'flex row entry'),
+    button([mealImage(m.row),flex(h(mealName(m.row)),small(details(m)),matched&&label(tr('Everyone liked this')))],open,'flex row entry'),
     change)
 }
 
@@ -128,9 +129,9 @@ ui.pages.roundPreview=p=>{
     render({top:true})
     window.scrollTo(0,p.positions.get(name)||0)
   }
-  return [header(status(round),[button('Resume',p.resume)]),
-    box('chips',Object.entries(lists).map(([name,group])=>chip(name+' '+group.length,tab===name,()=>select(name)))),
-    box('list',!lists[tab].length&&h('No '+tab.toLowerCase()+' yet'),
+  return [header(status(round),[button(tr('Resume'),p.resume)]),
+    box('chips',Object.entries(lists).map(([name,group])=>chip(tr(name)+' '+group.length,tab===name,()=>select(name)))),
+    box('list',!lists[tab].length&&h(tr('No '+tab.toLowerCase()+' yet')),
       lists[tab].map(m=>resultRow(m,tab==='Likes'&&round.matches?.includes(m.row.id),
         ()=>go('previewRecipe',{s:m.s,item:m.row}))))]
 }
@@ -209,7 +210,7 @@ function matcher(p){
     save(false)
     render({top:!p.review,refocus:p.review?(undo?'change-'+id:'undo'):'dinnr-card'})
   }
-  const caption=status(round)+' · '+left+' left'
+  const caption=status(round)+' · '+left+tr(' left')
   function newSolo(){
     if(Object.keys(book.solo.votes).length){
       const ids=new Set(live.map(m=>m.row.id))
@@ -223,21 +224,21 @@ function matcher(p){
   function rooms(){
     const saved=[book.solo,...soloHistory,...book.rooms].filter(r=>r!==round&&(r.code||Object.keys(r.votes).length))
       .sort((a,b)=>(b.created||0)-(a.created||0))
-    const date=r=>r.created?new Date(r.created).toLocaleString():''
-    return box('list',h(status(round)+' · Current'),round.created&&small(date(round)),
-      box('chips',Object.entries(lists).map(([name,group])=>chip(name+' '+group.length,false,
+    const date=r=>r.created?new Date(r.created).toLocaleString(language):''
+    return box('list',h(status(round)+tr(' · Current')),round.created&&small(date(round)),
+      box('chips',Object.entries(lists).map(([name,group])=>chip(tr(name)+' '+group.length,false,
         ()=>navigate({confirm:null,review:name,detail:null})))),
-      box('row wrap',button(left?'Back to swiping':'Back to round',()=>choose(book.active)),
-        (snapshot||Object.keys(round.votes).length>0)&&button('New solo round',newSolo)),
+      box('row wrap',button(left?tr('Back to swiping'):tr('Back to round'),()=>choose(book.active)),
+        (snapshot||Object.keys(round.votes).length>0)&&button(tr('New solo round'),newSolo)),
       saved.map(r=>{
         const code=r.code||r.id||null
         const lists=savedResults(r,live)
         const preview=tab=>go('roundPreview',{round:r,lists,tab,positions:new Map(),resume:()=>choose(code,true)})
         return box('saved-round tear',
-          button([flex(h(status(r)),small(date(r))),label('Resume ›')],()=>choose(code),'row entry'),
+          button([flex(h(status(r)),small(date(r))),label(tr('Resume ›'))],()=>choose(code),'row entry'),
           box('chips',Object.entries(lists).map(([name,group])=>{
-            const count=name+' '+group.length
-            return button(count,()=>preview(name),'chip',facts('Preview '+count,status(r),date(r)))
+            const count=tr(name)+' '+group.length
+            return button(count,()=>preview(name),'chip',facts(tr('Preview ')+count,status(r),date(r)))
           })))
       }))
   }
@@ -263,38 +264,38 @@ function matcher(p){
   }
   function confirmation(){
     return box('stack room-invite',
-      'Anyone with the link can join and host rooms. Everyone must like a meal to match.',
-      p.error&&box('error',p.error),p.wait?label('Preparing…'):[
-        deck.length>0&&[action('Invite to current match',()=>invite(false)),
-          small(paired?'Copy this room’s link for more people.':'Keep your likes and discards.')],
-        (snapshot?live:deck).length?[action('Invite to a fresh room',()=>invite(true)),small('Start with your dinner selection and no votes.')]:
-          small('No meals in your dinner selection. Adjust filters in Suggestions.'),
-        button('Cancel',leave)])
+      tr('Anyone with the link can join and host rooms. Everyone must like a meal to match.'),
+      p.error&&box('error',tr(p.error)),p.wait?label(tr('Preparing…')):[
+        deck.length>0&&[action(tr('Invite to current match'),()=>invite(false)),
+          small(paired?tr('Copy this room’s link for more people.'):tr('Keep your likes and discards.'))],
+        (snapshot?live:deck).length?[action(tr('Invite to a fresh room'),()=>invite(true)),small(tr('Start with your dinner selection and no votes.'))]:
+          small(tr('No meals in your dinner selection. Adjust filters in Suggestions.')),
+        button(tr('Cancel'),leave)])
   }
   const canShare=net.hasAccess&&(deck.length>0||snapshot&&live.length>0)
   const moved=!p.detail&&!p.confirm&&p.moved?.list===p.review?p.moved:null
   const undo=moved&&voteFor(round,moved.meal.row.id)===moved.choice&&box('row undo',
-    flex(small(moved.meal.row.text+' → '+(moved.choice==='like'?'Likes':'Discards'))),
-    keyed(button('Undo',()=>vote(moved.meal,moved.previous,true)),'undo'))
+    flex(small(mealName(moved.meal.row)+' → '+tr(moved.choice==='like'?'Likes':'Discards'))),
+    keyed(button(tr('Undo'),()=>vote(moved.meal,moved.previous,true)),'undo'))
   const history=!p.detail&&['Discards','Likes'].includes(p.review)
-  const title=p.confirm==='rooms'?'Room history':p.confirm==='invite'?'Invite to Dinnr':p.detail?'Recipe':'Dinnr'
-  const controls=box('controls',header(title,[],false,p.detail?'Dinnr':'Back',leave),
+  const title=p.confirm==='rooms'?tr('Room history'):p.confirm==='invite'?tr('Invite to Dinnr'):p.detail?tr('Recipe'):'Dinnr'
+  const controls=box('controls',header(title,[],false,p.detail?'Dinnr':tr('Back'),leave),
     !p.confirm&&!p.detail&&box('row wrap',
-      label(caption),restricted&&button(book.solo.all?'Use suggestion filters':'Use all dinner meals',()=>{
+      label(caption),restricted&&button(book.solo.all?tr('Use suggestion filters'):tr('Use all dinner meals'),()=>{
         book.solo.all=!book.solo.all;save(false);close()
       }),
-      paired&&round.visible&&!round.host&&small('Filtered by host'),
-      flex(),row((!paired||round.host)&&iconButton('sieve','Room filters',filters),
-      !net.hasAccess&&iconButton('invite','Add invite',()=>ui.path.at(-2)?.name==='matcherAccess'?back():go('matcherAccess')),
-      canShare&&iconButton('invite','Invite a partner',()=>navigate({confirm:'invite',link:null})),
-      iconButton('history','Dinnr history',()=>navigate({confirm:'rooms',link:null})))),
+      paired&&round.visible&&!round.host&&small(tr('Filtered by host')),
+      flex(),row((!paired||round.host)&&iconButton('sieve',tr('Room filters'),filters),
+      !net.hasAccess&&iconButton('invite',tr('Add invite'),()=>ui.path.at(-2)?.name==='matcherAccess'?back():go('matcherAccess')),
+      canShare&&iconButton('invite',tr('Invite a partner'),()=>navigate({confirm:'invite',link:null})),
+      iconButton('history',tr('Dinnr history'),()=>navigate({confirm:'rooms',link:null})))),
     !p.confirm&&!p.detail&&(history||paired)&&box('chips',Object.entries(lists).map(([name,group])=>{
       if(!history&&name!=='Matches')return null
       const selected=p.review===name&&!p.detail
-      return keyed(chip(name+' '+group.length,selected,()=>selected&&name==='Matches'?close():review(name)),name)
+      return keyed(chip(tr(name)+' '+group.length,selected,()=>selected&&name==='Matches'?close():review(name)),name)
     })),
     round.error?
-      row(small('Saved here. '+round.error),button('Retry',()=>sync(round))):round.pending?.length?small('Sending choices…'):null,
+      row(small(tr('Saved here. ')+tr(round.error)),button(tr('Retry'),()=>sync(round))):round.pending?.length?small(tr('Sending choices…')):null,
     canShare&&copied(p),undo)
 
   function content(){
@@ -303,30 +304,30 @@ function matcher(p){
     if(p.detail)return sharedRecipe(p.detail.s,p.detail.row)
     if(p.review){
       const group=lists[p.review],liked=p.review!=='Discards'
-      return box('list',!group.length&&h('No '+p.review.toLowerCase()+' yet'),group.map(m=>{
-        const change=keyed(button(liked?'Discard':'Like',()=>vote(m,liked?'pass':'like'),liked?'':'green'),'change-'+m.row.id)
-        change.setAttribute('aria-description',m.row.text)
+      return box('list',!group.length&&h(tr('No '+p.review.toLowerCase()+' yet')),group.map(m=>{
+        const change=keyed(button(liked?tr('Discard'):tr('Like'),()=>vote(m,liked?'pass':'like'),liked?'':'green'),'change-'+m.row.id)
+        change.setAttribute('aria-description',mealName(m.row))
         return resultRow(m,p.review==='Likes'&&round.matches?.includes(m.row.id),()=>show(m),change)
-      }),box('bottom',button(!left?'Back to round':'Back to swiping',close)))
+      }),box('bottom',button(!left?tr('Back to round'):tr('Back to swiping'),close)))
     }
     const current=suggestion||meal
     if(!current){
       const matches=lists.Matches?.length
-      return box('center stack',h(!deck.length?'No meals to swipe':matches?'You’ve found dinner':
-        paired&&round.joined?'No matches yet':'You’ve seen every meal'),
-        !deck.length?round.filters?.length?button('Adjust filters',filters):restricted&&!book.solo.all?button('Use all dinner meals',()=>{book.solo.all=true;save(false);fresh()}):button('Back to Suggestions',back):
-        matches?action('See matches',()=>review('Matches')):
-        button(lists.Likes.length?'Review likes':'Review discards',()=>review(lists.Likes.length?'Likes':'Discards')))
+      return box('center stack',h(!deck.length?tr('No meals to swipe'):matches?tr('You’ve found dinner'):
+        paired&&round.joined?tr('No matches yet'):tr('You’ve seen every meal')),
+        !deck.length?round.filters?.length?button(tr('Adjust filters'),filters):restricted&&!book.solo.all?button(tr('Use all dinner meals'),()=>{book.solo.all=true;save(false);fresh()}):button(tr('Back to Suggestions'),back):
+        matches?action(tr('See matches'),()=>review('Matches')):
+        button(lists.Likes.length?tr('Review likes'):tr('Review discards'),()=>review(lists.Likes.length?'Likes':'Discards')))
     }
     if(!suggestion)return dinnrDeck(meal,next,details,()=>show(meal),choice=>vote(meal,choice),()=>{
       p.leaving=true
       controls.inert=true
     })
-    const card=box('match-card stars',el('h2','large-name','Everyone liked'),
+    const card=box('match-card stars',el('h2','large-name',tr('Everyone liked')),
       dinnrPlate(suggestion,details(suggestion),()=>show(suggestion)))
     card.setAttribute('aria-live','polite')
-    return box('deck',card,box('bottom row wrap',button(left?'Keep swiping':'Done',keep),
-      action(suggestion.r.ingredients||suggestion.r.steps?'Open recipe':'Meal details',()=>show(suggestion))))
+    return box('deck',card,box('bottom row wrap',button(left?tr('Keep swiping'):tr('Done'),keep),
+      action(suggestion.r.ingredients||suggestion.r.steps?tr('Open recipe'):tr('Meal details'),()=>show(suggestion))))
   }
   return [controls,box('matcher-main',content())]
 }

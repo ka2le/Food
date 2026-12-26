@@ -1,3 +1,4 @@
+import {tr,language,sectionName,mealName,ingredientLabel,foodLabel,detail,cuisine} from './language.js'
 import {key,section,sectionRemoval,applySectionRemoval,family,items,normalize,includedInDinner,setDinnerSection,archiveMeal} from './library.js'
 import {dinnerIndex} from './dinner.js'
 import {looks} from './vocabulary.js'
@@ -10,10 +11,10 @@ const mealViews={Sections:'recipe_book',Alphabetical:'alphabetical',Cuisine:'cui
 const ordered=['Rating','Ingredients','Avoid','Time','Sections','Complexity']
 const edit=()=>{save();render()}
 const toggleSet=(set,id)=>set.has(id)?set.delete(id):set.add(id)
-const sectionLabel=s=>s.text||'Untitled section'
+const sectionLabel=s=>sectionName(s)
 export function quick(s,type='meals'){
   const person=type==='person',shopping=type==='shopping'
-  const hint=person?'New person/section':shopping?'Add an item':type==='pantry'?'Add ingredient':'Add to '+sectionLabel(s)
+  const hint=person?tr('New person/section'):shopping?tr('Add an item'):type==='pantry'?tr('Add ingredient'):tr('Add to ')+sectionLabel(s)
   const id=type+'/'+(s?.id||'')
   function submit(){
     const names=lines(fieldNode.value)
@@ -36,7 +37,7 @@ export function quick(s,type='meals'){
       render()
     }
   }
-  const add=button('Add',submit)
+  const add=button(tr('Add'),submit)
   const fieldNode=field(hint,book.drafts.get(id),(value)=>{
     add.hidden=!value.trim()
     // Undo must not hide a draft in a newly created Unfiled group.
@@ -65,11 +66,11 @@ export function remove(list,item){
 export function undoRemoval(){
   const removed=ui.removed
   if(!removed||removed.section)return null
-  return box('row undo',flex(small('Removed '+removed.item.text)),button('Undo',()=>{
+  return box('row undo',flex(small(tr('Removed ')+mealName(removed.item))),button(tr('Undo'),()=>{
     removed.list.splice(removed.at,0,removed.item)
     if(removed.installation)book.defaultMeals.owned.set(removed.item.id,removed.installation)
     ui.removed=null;edit()
-  }),iconButton('close','Dismiss',()=>{ui.removed=null;render()}))
+  }),iconButton('close',tr('Dismiss'),()=>{ui.removed=null;render()}))
 }
 
 function moveItem(source,target,after){
@@ -153,9 +154,9 @@ function picker(s,p){
   p.tab??=Math.floor((choices[0]||0)/10)
   p.several??=family(s)||choices.length>1
   const done=()=>{p.picker=null;render()}
-  return box('picker stack',box('row wrap',check('Pick several',p.several,v=>p.several=v),
-    choices.length>0&&button('Reset',()=>{appearance(s).avatars=[];edit()}),button('Done',done)),
-    box('chips',['Men','Women','Kids','Animals & fun'].map((name,i)=>chip(name,i===p.tab,()=>{p.tab=i;render()}))),
+  return box('picker stack',box('row wrap',check(tr('Pick several'),p.several,v=>p.several=v),
+    choices.length>0&&button(tr('Reset'),()=>{appearance(s).avatars=[];edit()}),button(tr('Done'),done)),
+    box('chips',[tr('Men'),tr('Women'),tr('Kids'),tr('Animals & fun')].map((name,i)=>chip(name,i===p.tab,()=>{p.tab=i;render()}))),
     box('picker-grid',Array.from({length:10},(_,i)=>{
       const id=p.tab*10+i
       const b=button(icon('avatar'+id),()=>{
@@ -164,17 +165,17 @@ function picker(s,p){
         edit()
       },'face')
       b.setAttribute('aria-pressed',choices.includes(id))
-      return tip(b,looks[id])
+      return tip(b,tr(looks[id]))
     })))
 }
 function summary(m,facet,archive=false){
   const {s,row:item,r}=m
-  const detail=facts(duration(r.minutes),facet!=='Sections'&&s.text,facet!=='Cuisine'&&cuisineOf(item),
-    score(r)>0&&score(r)<4&&ratings[score(r)])
-  const entry=colored(button([flex(h(item.text),detail&&small(detail)),r.favourite&&icon('heart'),dishIcon(item)],
+  const detail=facts(duration(r.minutes),facet!=='Sections'&&sectionLabel(s),facet!=='Cuisine'&&cuisine(cuisineOf(item)),
+    score(r)>0&&score(r)<4&&tr(ratings[score(r)]))
+  const entry=colored(button([flex(h(mealName(item)),detail&&small(detail)),r.favourite&&icon('heart'),dishIcon(item)],
     ()=>go('recipe',{item}),'entry row tear flex'),s)
   if(facet==='Sections')draggable(entry,item)
-  return archive?row(entry,iconButton('restore','Restore '+item.text,()=>{archiveMeal(item,false);edit()})):entry
+  return archive?row(entry,iconButton('restore',tr('Restore ')+mealName(item),()=>{archiveMeal(item,false);edit()})):entry
 }
 
 function deleteControl(s,p,enter,prompt){
@@ -194,21 +195,21 @@ function deleteControl(s,p,enter,prompt){
     },60_000)
     render()
   }
-  const trigger=iconButton('trash','Delete section '+sectionLabel(s),()=>{
+  const trigger=iconButton('trash',tr('Delete section ')+sectionLabel(s),()=>{
     const plan=sectionRemoval(book,s)
     if(plan&&!s.items.length)return apply(plan)
-    const cancel=button('Cancel',()=>{
+    const cancel=button(tr('Cancel'),()=>{
       prompt.replaceChildren()
       trigger.disabled=false
       trigger.focus()
     },'muted')
-    const message=plan?'Move '+fmt(s.items.length,'meal')+' to '+plan.destination+'?'+
-      (s.items.some(r=>r.meta?.disabled)?' Archived meals stay archived.':''):'Add or clear the unfinished meal first.'
+    const message=plan?tr('Move ')+fmt(s.items.length,'meal')+tr(' to ')+tr(plan.destination)+'?'+
+      (s.items.some(r=>r.meta?.disabled)?tr(' Archived meals stay archived.'):''):tr('Add or clear the unfinished meal first.')
     trigger.disabled=true
     const question=el('p','',message)
     question.setAttribute('role','status')
     prompt.replaceChildren(question,box('row wrap',cancel,
-      plan?button('Move and delete section',()=>apply(plan)):button('Edit draft',enter)))
+      plan?button(tr('Move and delete section'),()=>apply(plan)):button(tr('Edit draft'),enter)))
     prompt.onkeydown=e=>{
       if(e.key==='Escape'){e.stopPropagation();cancel.click()}
     }
@@ -219,7 +220,7 @@ function deleteControl(s,p,enter,prompt){
 }
 
 function undoSection(plan){
-  const undo=button('Undo',()=>{
+  const undo=button(tr('Undo'),()=>{
     if(ui.removed?.section!==plan||Date.now()>=ui.removed.until||!applySectionRemoval(book,plan,true))return
     ui.meals.expanded.get('Sections').add(plan.source.id)
     ui.picks=null
@@ -227,8 +228,8 @@ function undoSection(plan){
     render({refocus:'delete/'+plan.source.id})
   })
   if(ui.removed.focus){ui.removed.focus=false;focus(undo)}
-  const receipt=box('row undo',flex(small('Deleted '+sectionLabel(plan.source))),undo,
-    iconButton('close','Dismiss',()=>{ui.removed=null;render()}))
+  const receipt=box('row undo',flex(small(tr('Deleted ')+sectionLabel(plan.source))),undo,
+    iconButton('close',tr('Dismiss'),()=>{ui.removed=null;render()}))
   ui.removed.receipt=receipt
   return receipt
 }
@@ -240,16 +241,16 @@ function sectionBlock(s,rows,open,flip,adding,pantry,p){
     if(!open)flip()
     else render()
   }
-  const toggleButton=button(el('span',open?'arrow open':'arrow'),flip,'fold',(open?'Collapse ':'Expand ')+title)
+  const toggleButton=button(el('span',open?'arrow open':'arrow'),flip,'fold',(open?tr('Collapse '):tr('Expand '))+title)
   toggleButton.setAttribute('aria-expanded',open)
   const image=editing&&!pantry?tip(button([portrait(s),el('span','pen','✎')],()=>{
     p.picker=p.picker===s?null:s;p.tab=p.several=null;render()
-  },'edit-face'),'Choose avatar for '+title):button(portrait(s),flip,'edit-face',(open?'Collapse ':'Expand ')+title)
-  const name=editing?field('Section name',s.text,v=>{
+  },'edit-face'),tr('Choose avatar for ')+title):button(portrait(s),flip,'edit-face',(open?tr('Collapse '):tr('Expand '))+title)
+  const name=editing?field(tr('Section name'),title,v=>{
     if(!v.trim())return
     s.text=v;save()
     if(trash){
-      trash.dataset.tip='Delete section '+sectionLabel(s)
+      trash.dataset.tip=tr('Delete section ')+sectionLabel(s)
       trash.setAttribute('aria-label',trash.dataset.tip)
     }
   },{cls:'transparent section-name'}):
@@ -258,18 +259,18 @@ function sectionBlock(s,rows,open,flip,adding,pantry,p){
   const count=small(fmt(rows.length,pantry?'ingredient':'meal'))
   const trash=prompt&&deleteControl(s,p,enter,prompt)
   const description=flex(name,count,
-    pantry&&label(s.role==='usually'?'Starts unchecked':'Starts checked'))
-  const head=box('section row',toggleButton,image,description,trash,adding&&tip(button('+',enter,'plus'),'Add to '+title))
+    pantry&&label(s.role==='usually'?tr('Starts unchecked'):tr('Starts checked')))
+  const head=box('section row',toggleButton,image,description,trash,adding&&tip(button('+',enter,'plus'),tr('Add to ')+title))
   if(!editing)head.onclick=e=>{if(!e.target.closest('button'))flip()}
   if(!pantry)draggable(head,s,image)
   const entries=rows.map(item=>{
     if(!pantry)return summary(item,'Sections')
-    const text=field('Ingredient',item.text,v=>{if(v.trim()){item.text=v;save()}},{cls:'transparent flex'})
-    const del=iconButton('trash','Remove '+item.text,()=>{remove(s.items,item);render()})
+    const text=field(tr('Ingredient'),item.text,v=>{if(v.trim()){item.text=v;save()}},{cls:'transparent flex'})
+    const del=iconButton('trash',tr('Remove ')+item.text,()=>{remove(s.items,item);render()})
     return box('row tear ingredient',text,del)
   })
   return colored(box('section-group'+(open?' expanded':''),head,open&&[
-    prompt,!pantry&&box('dinner-choice',check('Used in suggestions',includedInDinner(book,s),on=>{
+    prompt,!pantry&&box('dinner-choice',check(tr('Used in suggestions'),includedInDinner(book,s),on=>{
       setDinnerSection(book,s,on)
       save()
     })),
@@ -280,8 +281,8 @@ function pantry(p){
   const sections=book.pantry.sections
   ui.pantry??={}
   const expanded=ui.pantry.expanded??=new Set(sections.filter(s=>!s.items.length).map(s=>s.id))
-  const fold=expanded.size>0&&iconButton('collapse','Fold all',()=>{expanded.clear();render()})
-  return [header('Pantry',[fold],true),small('These groups set what starts checked when shopping from a recipe.'),
+  const fold=expanded.size>0&&iconButton('collapse',tr('Fold all'),()=>{expanded.clear();render()})
+  return [header(tr('Pantry'),[fold],true),small(tr('These groups set what starts checked when shopping from a recipe.')),
     undoRemoval(),box('sections',sections.map(s=>sectionBlock(s,s.items,expanded.has(s.id),()=>{toggleSet(expanded,s.id);render()},true,true,p)))]
 }
 const narrow=(state,choices,query)=>{state.choices=choices;state.query=query;state.manual.clear();state.positions?.clear();render()}
@@ -303,7 +304,7 @@ function meals(p){
     const children=leaves.filter(g=>cuisineRegion(g.id)===name)
     return children.length?[{id:'region/'+name,name,children,rows:children.flatMap(g=>g.rows)}]:[]
   })
-  if(flat)results.sort((a,b)=>a.row.text.trim().localeCompare(b.row.text.trim(),'sv-SE'))
+  if(flat)results.sort((a,b)=>mealName(a.row).trim().localeCompare(mealName(b.row).trim(),language))
   if(!state.expanded.has(facet))state.expanded.set(facet,new Set())
   const expanded=state.expanded.get(facet)
   const fewMatches=filtered&&results.length<=5
@@ -317,7 +318,7 @@ function meals(p){
   if(p.target!=null)expanded.add(p.target)
   const views=Object.entries(mealViews).map(([name,art])=>{
     const active=facet===name,collapse=active&&groups.some(g=>expanded.has(g.id))
-    const b=iconButton(art,name,()=>{
+    const b=iconButton(art,tr(name),()=>{
       if(active&&!collapse)return
       if(collapse){expanded.clear();state.manual.add(facet)}
       else state.positions.set(facet,window.scrollY)
@@ -329,8 +330,8 @@ function meals(p){
     b.dataset.focusKey='view/'+name
     b.setAttribute('aria-pressed',active)
     if(collapse){
-      b.dataset.tip=name+' · Collapse all'
-      b.setAttribute('aria-description','Collapse all')
+      b.dataset.tip=tr(name)+tr(' · Collapse all')
+      b.setAttribute('aria-description',tr('Collapse all'))
     }
     return b
   })
@@ -357,22 +358,22 @@ function meals(p){
       return sectionBlock(s,group.rows,open,flip,adding,false,p)
     }
     const nested=facet==='Cuisine'&&!group.children
-    const title=nested?cuisineTitle(group.id,group.name):h(group.name)
+    const title=nested?cuisineTitle(group.id,foodLabel(group.name)):h(detail(group.name))
     const heading=button([el('span',open?'arrow open':'arrow'),flex(title),label(group.rows.length)],flip,'row entry')
     heading.setAttribute('aria-expanded',open)
     heading.dataset.focusKey='group/'+facet+'/'+group.id
     return box(nested?'cuisine-subgroup':'plain-group',heading,
       open&&(group.children?group.children.map(groupBlock):group.rows.map(m=>summary(m,facet))))
   }
-  return [header('Meals',browsing?[label(results.length),
-    archived.length>0&&iconButton('archive','Archived meals · '+archived.length,()=>go('archived')),
-    data.meals.length>0&&book.meals.sections.length>1&&iconButton('sort_meals','Sort meals',()=>openDeck('sorting')),
-    data.meals.length>0&&iconButton('rate','Rate meals',()=>openDeck('rating')),
-    iconButton('sieve','Filter meals',()=>go('filters',{dinner:false}))]:[],true),
-    browsing&&box('browse',field('Search meals',query,value=>update(value),{type:'search'}),
+  return [header(tr('Meals'),browsing?[label(results.length),
+    archived.length>0&&iconButton('archive',tr('Archived meals · ')+archived.length,()=>go('archived')),
+    data.meals.length>0&&book.meals.sections.length>1&&iconButton('sort_meals',tr('Sort meals'),()=>openDeck('sorting')),
+    data.meals.length>0&&iconButton('rate',tr('Rate meals'),()=>openDeck('rating')),
+    iconButton('sieve',tr('Filter meals'),()=>go('filters',{dinner:false}))]:[],true),
+    browsing&&box('browse',field(tr('Search meals'),query,value=>update(value),{type:'search'}),
       box('meal-views',views),
-      choices.length>0&&box('chips',filters,button('Clear all',()=>update('',[])))),
-    undoRemoval(),!results.length&&!groups.length&&box('stack',h('No matching meals'),button(filtered?'Show all meals':'Browse sections',()=>{
+      choices.length>0&&box('chips',filters,button(tr('Clear all'),()=>update('',[])))),
+    undoRemoval(),!results.length&&!groups.length&&box('stack',h(tr('No matching meals')),button(filtered?tr('Show all meals'):tr('Browse sections'),()=>{
       if(!filtered)state.facet='Sections'
       update('',[])
     })),
@@ -381,7 +382,7 @@ function meals(p){
 }
 function archived(){
   const rows=book.meals.sections.flatMap(s=>s.items.filter(r=>r.meta?.disabled).map(row=>({row,s,r:row.recipe||{}})))
-  return [header('Archived'),box('list',!rows.length&&small('No archived meals'),rows.map(m=>summary(m,null,true)))]
+  return [header(tr('Archived')),box('list',!rows.length&&small(tr('No archived meals')),rows.map(m=>summary(m,null,true)))]
 }
 function cuisineTitle(id,text){
   const flag=cuisineFlag(id)
@@ -406,7 +407,7 @@ function cuisineTitle(id,text){
 function healthSlider(choices,change,preview){
   const [low,high]=healthRange(choices)
   const value=label(''),track=box('health-track'),control=box('health-slider',track)
-  const thumbs=['Minimum health','Maximum health'].map((name,i)=>{
+  const thumbs=[tr('Minimum health'),tr('Maximum health')].map((name,i)=>{
     const input=el('input')
     input.type='range';input.min=1;input.max=5;input.step=1;input.value=i?high:low
     input.setAttribute('aria-label',name)
@@ -454,7 +455,7 @@ function healthSlider(choices,change,preview){
     paint();preview(choices)
   }
   paint()
-  return box('health-filter',row(flex(h('Health')),value),control)
+  return box('health-filter',row(flex(h(tr('Health'))),value),control)
 }
 
 function filters(p){
@@ -469,7 +470,7 @@ function filters(p){
   function preview(values){
     const results=matches(data.meals,values,query)
     const count=dinner?distinct(results.map(m=>normalize(m.row.text))).length:results.length
-    result.textContent=room?fmt(count,'meal'):count===0?'No matches':count===1?'1 match':count+' matches'
+    result.textContent=room?fmt(count,'meal'):count===0?tr('No matches'):count===1?tr('1 match'):count+tr(' matches')
   }
   preview(choices)
   function change(values){
@@ -480,7 +481,7 @@ function filters(p){
   function quickChoice(name,id,text){
     const on=choices.some(c=>c.name===name&&c.id===id)
     const click=()=>change(toggle(choices,{name,id,label:text}))
-    const node=name==='Effort'?chip(text,on,click):check(text,on,click)
+    const node=name==='Effort'?chip(tr(text),on,click):check(tr(text),on,click)
     const target=node.querySelector('input')||node
     target.dataset.focusKey=name+'/'+id
     return node
@@ -499,23 +500,23 @@ function filters(p){
     const active=chosen.filter(c=>cuisineRegion(c.id)===region)
     const all=active.length===members.length,open=p.regions.has(region)
     const recipes=members.reduce((sum,[id])=>sum+(cuisineCounts.get(id)||0),0)
-    const group=check(row(flex(region),label(recipes)),all,()=>{
+    const group=check(row(flex(tr(region)),label(recipes)),all,()=>{
       const rest=choices.filter(c=>!active.includes(c))
       if(all)p.regions.delete(region)
       else p.regions.add(region)
       change(all?rest:rest.concat(members.map(([id,label])=>({name:'Cuisine',id,label}))))
     },'',region)
     const input=group.querySelector('input')
-    input.setAttribute('aria-description',fmt(recipes,'recipe')+', '+active.length+' of '+members.length+' cuisines selected')
+    input.setAttribute('aria-description',fmt(recipes,'recipe')+', '+active.length+tr(' of ')+members.length+tr(' cuisines selected'))
     input.indeterminate=!all&&active.length>0;input.dataset.focusKey='group/'+region
     const fold=button(el('span',open?'arrow open':'arrow'),()=>{toggleSet(p.regions,region);render()},
-      'fold','Show cuisines in '+region)
+      'fold',tr('Show cuisines in ')+tr(region))
     fold.setAttribute('aria-expanded',open);fold.dataset.focusKey='show/'+region
     if(!open)return row(group,fold)
     return box('',row(group,fold),box('cuisine-options',members.map(([id,text])=>{
       const n=cuisineCounts.get(id)||0
-      const option=check(row(flex(cuisineTitle(id,text)),label(n)),active.some(c=>c.id===id),
-        ()=>change(toggle(choices,{name:'Cuisine',id,label:text})),'',text)
+      const option=check(row(flex(cuisineTitle(id,cuisine(text))),label(n)),active.some(c=>c.id===id),
+        ()=>change(toggle(choices,{name:'Cuisine',id,label:text})),'',cuisine(text))
       option.querySelector('input').dataset.focusKey='cuisine/'+id
       return option
     })))
@@ -531,31 +532,32 @@ function filters(p){
       const n=matches(candidates,[{name:ingredient?'Ingredients':name,id}]).length
       return {id,label:text,name,on,n}
     })
-    const visible=options.filter(c=>normalize(c.label).includes(normalize(search)))
+    const localLabel=ingredient?ingredientLabel:foodLabel
+    const visible=options.filter(c=>normalize(localLabel(c.label)).includes(normalize(search)))
     const rows=opts=>box('option-list',opts.map(({id,on,label:text,n})=>{
       const click=()=>change(toggle(choices,{id,name,label:text}))
-      const display=name==='Rating'&&+id?'★'.repeat(+id)+'  '+text:text
-      const control=check(row(flex(display),label(n)),on,click,'',text)
+      const display=name==='Rating'&&+id?'★'.repeat(+id)+'  '+tr(text):localLabel(text)
+      const control=check(row(flex(display),label(n)),on,click,'',localLabel(text))
       control.querySelector('input').dataset.focusKey=name+'/'+id
       if(name==='Time')control.querySelector('input').type='radio'
       return control
     }))
     if(name==='Rating')return rows(visible)
     const groupsShown=name==='Ingredients'&&!search
-    const hint={Ingredients:'Require every selected ingredient.',Avoid:'Hide meals listing any of these. Incomplete recipes can still appear.',
-      Time:'Choose a maximum total time or find missing times.'}[name]||'Match any selection.'
-    return box('stack',chosen.length>0&&name!=='Time'&&box('chips',chosen.map(c=>chip(c.label+' ×',true,()=>change(toggle(choices,c))))),
-      small(hint),options.length>10&&field('Find '+(name==='Avoid'?'ingredients to avoid':name.toLowerCase()),search,v=>{p.search[name]=v;render()},{type:'search'}),
-      name==='Time'&&field('Maximum minutes',chosen[0]?.id,v=>{
+    const hint={Ingredients:tr('Require every selected ingredient.'),Avoid:tr('Hide meals listing any of these. Incomplete recipes can still appear.'),
+      Time:tr('Choose a maximum total time or find missing times.')}[name]||tr('Match any selection.')
+    return box('stack',chosen.length>0&&name!=='Time'&&box('chips',chosen.map(c=>chip(localLabel(c.label)+' ×',true,()=>change(toggle(choices,c))))),
+      small(hint),options.length>10&&field(tr('Find ')+(name==='Avoid'?tr('ingredients to avoid'):tr(name).toLowerCase()),search,v=>{p.search[name]=v;render()},{type:'search'}),
+      name==='Time'&&field(tr('Maximum minutes'),chosen[0]?.id,v=>{
         const next=choices.filter(c=>c.name!==name)
         if(+v>0)next.push({name,id:v,label:'≤'+duration(+v)})
         change(next)
       },{numeric:true}),
-      !visible.length?small('No matches'):groupsShown?[groups.map(group=>{
+      !visible.length?small(tr('No matches')):groupsShown?[groups.map(group=>{
         const subset=visible.filter(c=>c.id&&ingredientGroup(c.id)===group)
         if(!subset.length)return null
         const open=p.sub.has(group)
-        return box('',button([el('span',open?'arrow open':'arrow'),group],()=>{toggleSet(p.sub,group);render()},'row green'),open&&rows(subset))
+        return box('',button([el('span',open?'arrow open':'arrow'),tr(group)],()=>{toggleSet(p.sub,group);render()},'row green'),open&&rows(subset))
       }),rows(visible.filter(c=>!c.id))]:rows(visible))
   }
   async function apply(){
@@ -570,34 +572,34 @@ function filters(p){
   }
   function facet(name){
     const open=p.expanded.has(name),chosen=choices.filter(c=>c.name===name)
-    const fold=button([el('span',open?'arrow open':'arrow'),flex(h(name),!open&&chosen.length>0&&label(chosen.map(c=>c.label).join(', ')))],
+    const fold=button([el('span',open?'arrow open':'arrow'),flex(h(tr(name)),!open&&chosen.length>0&&label(chosen.map(c=>foodLabel(c.label)).join(', ')))],
       ()=>{toggleSet(p.expanded,name);render()},'entry row')
     fold.setAttribute('aria-expanded',open);fold.dataset.focusKey='filter/'+name
     return box('plain-group',fold,open&&optionList(name,chosen))
   }
-  if(p.saving)return label('Applying room filters…')
+  if(p.saving)return label(tr('Applying room filters…'))
   const healthy=choices.some(c=>c.name==='Health'&&c.id==='4-5')
-  return [header(room?'Room filters':dinner?'Suggestion filters':'Filter meals',dinner?[tip(button(icon('burger'),menu,'icon-btn'),'Menu')]:[]),
+  return [header(room?tr('Room filters'):dinner?tr('Suggestion filters'):tr('Filter meals'),dinner?[tip(button(icon('burger'),menu,'icon-btn'),tr('Menu'))]:[]),
     box('row wrap results',flex(result),
-      choices.length>0&&button('Clear all',()=>change([])),button(room?'Apply':dinner?'Show suggestions':'Show meals',apply)),
-    p.error&&box('error',p.error),
-    room&&box('chips',chip('Quick · ≤20 min',choices.some(c=>c.name==='Time'&&c.id==='20'),
+      choices.length>0&&button(tr('Clear all'),()=>change([])),button(room?tr('Apply'):dinner?tr('Show suggestions'):tr('Show meals'),apply)),
+    p.error&&box('error',tr(p.error)),
+    room&&box('chips',chip(tr('Quick · ≤20 min'),choices.some(c=>c.name==='Time'&&c.id==='20'),
       ()=>change(toggle(choices,{name:'Time',id:'20',label:'≤20 min'}))),
-      chip('Healthy · 4–5',healthy,()=>change(withHealth(choices,healthy?1:4,5)))),
+      chip(tr('Healthy · 4–5'),healthy,()=>change(withHealth(choices,healthy?1:4,5)))),
     room&&box('filter-list',facet('Sections'),facet('Time')),
-    query&&small('Within search for “'+query+'”'),
-    h('Effort'),box('effort-filter',efforts.slice(1).map((text,i)=>quickChoice('Effort',String(i+1),text))),
+    query&&small(tr('Within search for “')+query+'”'),
+    h(tr('Effort')),box('effort-filter',efforts.slice(1).map((text,i)=>quickChoice('Effort',String(i+1),text))),
     healthSlider(choices,change,preview),
-    box('food-groups',['Protein','Carb'].map(name=>box('',h(name),[...data.options[name]].map(([id,text])=>quickChoice(name,id,text))))),
-    cuisines.size>0&&box('plain-group cuisine-filter',h('Cuisine'),cuisineRegions.map(cuisineGroup)),
+    box('food-groups',['Protein','Carb'].map(name=>box('',h(tr(name)),[...data.options[name]].map(([id,text])=>quickChoice(name,id,text))))),
+    cuisines.size>0&&box('plain-group cuisine-filter',h(tr('Cuisine')),cuisineRegions.map(cuisineGroup)),
     box('filter-list',ordered.filter(name=>room?!['Sections','Time','Rating'].includes(name):
       !dinner||!['Sections','Complexity'].includes(name)).map(facet),dinner&&ui.motion?.())]
 }
 function deckCard(item,s){
   const r=item.recipe||{}
   const open=()=>go('recipe',{item})
-  const eye=iconButton('eye','Open recipe',open)
-  const body=button([dishIcon(item),label(facts(sectionLabel(s),duration(r.minutes),ratings[score(r)])),h(item.text)],open,'deck-body')
+  const eye=iconButton('eye',tr('Open recipe'),open)
+  const body=button([dishIcon(item),label(facts(sectionLabel(s),duration(r.minutes),tr(ratings[score(r)]))),h(mealName(item))],open,'deck-body')
   return colored(box('rating-card',body,eye),s)
 }
 
@@ -625,9 +627,9 @@ function mealDeck(p){
     const u=round.undo
     if(!u)return
     const {item,s}=rows.get(u.id)
-    const result={archive:'Archived',skip:'Skipped',rate:ratings[u.after],
-      move:'→ '+sectionLabel(s),keep:'Kept in '+sectionLabel(s)}[u.kind]
-    return row(flex(small(facts(item.text,result))),button('Undo',()=>{
+    const result={archive:tr('Archived'),skip:tr('Skipped'),rate:tr(ratings[u.after]),
+      move:'→ '+sectionLabel(s),keep:tr('Kept in ')+sectionLabel(s)}[u.kind]
+    return row(flex(small(facts(mealName(item),result))),button(tr('Undo'),()=>{
       deck.undo()
       refresh(!['skip','keep'].includes(u.kind))
     }))
@@ -653,13 +655,13 @@ function mealDeck(p){
       if(!ids.length)return
       return box('list',h(facts(name,ids.length)),ids.map(id=>{
         const {item,s}=rows.get(id)
-        return button([dishIcon(item),flex(h(item.text),small(facts(sectionLabel(s),rating&&ratings[score(item.recipe||{})]))),'›'],
-          ()=>{p.skippedScroll=window.scrollY;review([id])},'entry row tear','Revisit '+item.text)
+        return button([dishIcon(item),flex(h(mealName(item)),small(facts(sectionLabel(s),rating&&tr(ratings[score(item.recipe||{})])))),'›'],
+          ()=>{p.skippedScroll=window.scrollY;review([id])},'entry row tear',tr('Revisit ')+mealName(item))
       }))
     }
-    return [header('Skipped meals',[],false,'Back',leave),box('stack',
-      !history.length&&small('No skipped meals here'),
-      rating?[group('Unrated',history.filter(unrated)),group('Already rated',history.filter(id=>!unrated(id)))]:group('To sort',history))]
+    return [header(tr('Skipped meals'),[],false,tr('Back'),leave),box('stack',
+      !history.length&&small(tr('No skipped meals here')),
+      rating?[group(tr('Unrated'),history.filter(unrated)),group(tr('Already rated'),history.filter(id=>!unrated(id)))]:group(tr('To sort'),history))]
   }
   function toggleTarget(s){
     toggleSet(hidden,s.id)
@@ -667,14 +669,14 @@ function mealDeck(p){
     save(false)
     render()
   }
-  const add=missing.length>0&&iconButton('add_suggestion','Add sections back',()=>{p.adding=!p.adding;render()})
+  const add=missing.length>0&&iconButton('add_suggestion',tr('Add sections back'),()=>{p.adding=!p.adding;render()})
   if(add)add.setAttribute('aria-expanded',!!p.adding)
-  const scopes=new Map([['all',sections.some(restaurant)?'Non-restaurant meals':'All meals']])
-  if(deck.context)scopes.set('filtered','Filtered meals')
+  const scopes=new Map([['all',sections.some(restaurant)?tr('Non-restaurant meals'):tr('All meals')]])
+  if(deck.context)scopes.set('filtered',tr('Filtered meals'))
   for(const s of sections)scopes.set(sectionKey(s),sectionLabel(s))
   const restart=()=>{deck.restart();refresh()}
   const options=[...scopes].map(([key,title])=>[title,deck.scope===key])
-  if(deck.eligible.size&&(round.seen.length||history.length))options.push(['New round',false])
+  if(deck.eligible.size&&(round.seen.length||history.length))options.push([tr('New round'),false])
   const scope=selector(scopes.get(deck.scope),options,i=>{
     if(i===scopes.size)return restart()
     p.targetScroll=0
@@ -682,20 +684,20 @@ function mealDeck(p){
     refresh()
   })
   scope.querySelector('select').dataset.focusKey='deck-source'
-  const top=[header(rating?'Rate meals':'Sort meals',[add],false,'Back',leave),
+  const top=[header(rating?tr('Rate meals'):tr('Sort meals'),[add],false,tr('Back'),leave),
     p.adding&&missing.length>0&&box('chips',missing.map(s=>button(sectionLabel(s),()=>{
       p.adding=false;toggleTarget(s)
-    },'chip','Restore '+sectionLabel(s)))),
-    row(flex(scope),reviewing?button('Back to round',()=>review([])):
-      history.length>0&&button('Skipped '+history.length,()=>{p.browsing=true;render({top:true})}),
+    },'chip',tr('Restore ')+sectionLabel(s)))),
+    row(flex(scope),reviewing?button(tr('Back to round'),()=>review([])):
+      history.length>0&&button(tr('Skipped ')+history.length,()=>{p.browsing=true;render({top:true})}),
       item&&!reviewing&&label((round.seen.length+1)+' / '+(round.seen.length+round.pending.length)))]
   if(!item){
     const waiting=rating?history.filter(unrated):history
     const empty=!round.seen.length&&!history.length
-    return [...top,receipt(),box('stack',h(empty?'No meals to '+verb:'End of this round'),
-      waiting.length>0&&button((rating?'Review unrated':'Review skipped')+' ('+waiting.length+')',()=>review(waiting)),
-      waiting.length<history.length&&small((history.length-waiting.length)+' skipped with a rating'),
-      deck.eligible.size>0&&button('New round',restart),button('Back to Meals',back))]
+    return [...top,receipt(),box('stack',h(empty?tr('No meals to ')+tr(verb):tr('End of this round')),
+      waiting.length>0&&button((rating?tr('Review unrated'):tr('Review skipped'))+' ('+waiting.length+')',()=>review(waiting)),
+      waiting.length<history.length&&small((history.length-waiting.length)+tr(' skipped with a rating')),
+      deck.eligible.size>0&&button(tr('New round'),restart),button(tr('Back to Meals'),back))]
   }
   function tile(target,content,name){
     const node=button(content,()=>choose(target),'sort-target',name)
@@ -705,9 +707,9 @@ function mealDeck(p){
   }
   function slot(s){
     const name=sectionLabel(s)
-    const node=colored(tile(s,[portrait(s),el('span','',name)],'Sort into '+name),s)
+    const node=colored(tile(s,[portrait(s),el('span','',name)],tr('Sort into ')+name),s)
     node.classList.add('sort-section')
-    node.setAttribute('aria-description','Hold or press Delete to hide from sorting')
+    node.setAttribute('aria-description',tr('Hold or press Delete to hide from sorting'))
     node.onkeydown=e=>{if(e.key==='Delete')toggleTarget(s)}
     let timer
     node.oncontextmenu=e=>e.preventDefault()
@@ -722,14 +724,14 @@ function mealDeck(p){
     node.onpointerup=node.onpointerleave=node.onpointercancel=()=>clearTimeout(timer)
     return node
   }
-  const hint=rating?'Drag or tap to rate':targets.length?'Drag or tap to sort · Hold a section to hide it':'Tap + to add sections'
-  const choices=rating?ratings.slice(1).map((text,i)=>tile(i+1,text)):targets.map(slot)
+  const hint=rating?tr('Drag or tap to rate'):targets.length?tr('Drag or tap to sort · Hold a section to hide it'):tr('Tap + to add sections')
+  const choices=rating?ratings.slice(1).map((text,i)=>tile(i+1,tr(text))):targets.map(slot)
   const last=receipt()
   const grid=box('sort-grid',choices)
   grid.onscroll=()=>{if(grid.isConnected)p.targetScroll=grid.scrollTop}
   if(p.targetScroll)requestAnimationFrame(()=>{if(grid.isConnected)grid.scrollTop=p.targetScroll})
   return [...top,box('sort-table',
-    box('deck-actions',tile('archive','Archive'),tile('skip','Skip')),
+    box('deck-actions',tile('archive',tr('Archive')),tile('skip',tr('Skip'))),
     deckDrag(deckCard(item,source),choose),
     box('sort-destinations',box('sort-feedback',last||small(hint)),
       last&&!choices.length&&small(hint),grid))]

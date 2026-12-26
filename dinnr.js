@@ -1,3 +1,4 @@
+import {tr,mealName,recipeField} from './language.js'
 import {box,button,mealImage,plate} from './ui.js'
 import {recipeText} from './recipe.js'
 
@@ -11,7 +12,7 @@ export function dinnrPlate(meal,details,open){
   const image=mealImage(row,'hero')
   if(image)face.append(image)
   face.append(caption)
-  face.setAttribute('aria-label','Open '+row.text)
+  face.setAttribute('aria-label',tr('Open ')+mealName(row))
   face.setAttribute('aria-description',details)
   return box('dinnr-plate',face)
 }
@@ -37,7 +38,7 @@ export function dinnrDeck(meal,next,details,open,vote,lock){
   backing.setAttribute('aria-hidden','true')
   backing.hidden=true
   paper.prepend(backing)
-  const reading=recipeText(meal.r)
+  const reading=recipeText({...meal.r,ingredients:recipeField(meal.row,'ingredients'),steps:recipeField(meal.row,'steps')})
   const preview=next&&dinnrPlate(next,details(next),()=>{})
   if(preview){
     preview.classList.add('incoming')
@@ -46,9 +47,9 @@ export function dinnrDeck(meal,next,details,open,vote,lock){
   }
   const stage=box('dinnr-stage',preview,paper)
   const card=box('match-card swipe'+(!reading?' middle':''),stage,reading)
-  const pass=button([arrow(),'Pass'],()=>settle(-1),'pass flex')
-  const like=button(['Like',arrow()],()=>settle(1),'like flex')
-  for(const b of [pass,like])b.setAttribute('aria-description',meal.row.text)
+  const pass=button([arrow(),tr('Pass')],()=>settle(-1),'pass flex')
+  const like=button([tr('Like'),arrow()],()=>settle(1),'like flex')
+  for(const b of [pass,like])b.setAttribute('aria-description',mealName(meal.row))
   const deck=box('deck',card,box('bottom row votes',pass,like))
 
   let start,leaving=false,distance=0,frame

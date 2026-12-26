@@ -1,3 +1,4 @@
+import {tr,language,pageLanguage,chooseLanguage,mealName,cuisine} from './language.js'
 import {artId} from './dish-art.js'
 import {family,ideas,illustrations,notebook,photoURL,sectionDishes} from './library.js'
 import {duration,visibleFilters} from './dinner.js'
@@ -35,7 +36,7 @@ export function save(edit=true,committed){
   saving=true
   const fail=(message,conflict=false)=>{
     receipts.length=0
-    storage.replaceChildren(message,button(conflict?'Reload':'Retry',()=>conflict?location.reload():save(false)))
+    storage.replaceChildren(message,button(conflict?tr('Reload'):tr('Retry'),()=>conflict?location.reload():save(false)))
     saving=false
   }
   function commit(){
@@ -52,8 +53,8 @@ export function save(edit=true,committed){
       store.put({...book,version:book.version+1},'book')
       store.put(book.version+1,'version')
     }
-    tx.onabort=()=>fail(conflict?'Another tab changed your notebook. Reload to see it. Edits here are unsaved.':
-      'Changes are unsaved. Check browser storage. '+(tx.error?.message||''),conflict)
+    tx.onabort=()=>fail(conflict?tr('Another tab changed your notebook. Reload to see it. Edits here are unsaved.'):
+      tr('Changes are unsaved. Check browser storage. ')+(tx.error?.message||''),conflict)
     tx.oncomplete=()=>{
       book.version++
       storage.replaceChildren()
@@ -175,13 +176,13 @@ export function selector(caption,entries,select){
   selectBox.onchange=()=>select(+selectBox.value)
   return el('label','selector',caption+' ▾',selectBox)
 }
-export const fmt=(n,unit)=>n+' '+unit+(n===1?'':'s')
+export const fmt=(n,unit)=>n+' '+tr(unit+(n===1?'':'s'))
 export const facts=(...values)=>values.filter(Boolean).join('  ·  ')
 let hide
 export function notice(text,alert=false){
   clearTimeout(hide)
   live.replaceChildren(text)
-  if(alert)live.append(button('Dismiss',()=>live.replaceChildren()))
+  if(alert)live.append(button(tr('Dismiss'),()=>live.replaceChildren()))
   else hide=setTimeout(()=>live.replaceChildren(),3400)
 }
 export function focus(node){
@@ -194,6 +195,7 @@ export function focus(node){
 
 export function render({top=false,restore=false,refocus}={}){
   const p=page()
+  pageLanguage(p)
   if(ui.removed?.section&&ui.removed.page!==p)ui.removed=null
   const old=restore?p.scroll||0:top?0:window.scrollY
   const active=document.activeElement
@@ -204,7 +206,7 @@ export function render({top=false,restore=false,refocus}={}){
   const html=ui.pages[p.name](p)
   main.className=p.name
   main.replaceChildren(...[html].flat().filter(Boolean))
-  document.title=(main.querySelector('h1')?.textContent||'Suggestions')+' · Äta?'
+  document.title=(main.querySelector('h1')?.textContent||tr('Suggestions'))+' · Äta?'
   main.querySelectorAll('textarea').forEach(autosize)
   if(!top&&name){
     const next=[...main.querySelectorAll('input,textarea')].find(n=>n.getAttribute('aria-label')===name)
@@ -248,14 +250,14 @@ window.addEventListener('keydown',e=>{
 })
 export function menu(){
   const places=[
-    ['dinner','Suggestions','bowl'],['pick','Pick for me','cloche'],[ui.hasAccess()?'matcher':'matcherAccess','Dinnr','heart'],
-    ['meals','Meals','recipe_book',fmt(book.meals.sections.reduce((n,s)=>n+s.items.length,0),'meal')],
-    ['pantry','Pantry','jar',fmt(book.pantry.sections.reduce((n,s)=>n+s.items.length,0),'ingredient')],
-    ['shopping','Shopping list','basket']
+    ['dinner',tr('Suggestions'),'bowl'],['pick',tr('Pick for me'),'cloche'],[ui.hasAccess()?'matcher':'matcherAccess','Dinnr','heart'],
+    ['meals',tr('Meals'),'recipe_book',fmt(book.meals.sections.reduce((n,s)=>n+s.items.length,0),'meal')],
+    ['pantry',tr('Pantry'),'jar',fmt(book.pantry.sections.reduce((n,s)=>n+s.items.length,0),'ingredient')],
+    ['shopping',tr('Shopping list'),'basket']
   ]
   const settings=[
-    ['share',ui.hasAccess()?'Share & invite':'Share meals','recipe_book'],
-    ['transfer','Import Export','copy','Meals and Pantry']
+    ['share',ui.hasAccess()?tr('Share & invite'):tr('Share meals'),'recipe_book'],
+    ['transfer',tr('Import Export'),'copy',tr('Meals and Pantry')]
   ]
   function entry([name,title,art,note],primary){
     const active=page().name===name
@@ -267,14 +269,30 @@ export function menu(){
       go(name,name==='pick'?{step:1,answers:[],prompts:[]}:{})
     },'menu-row row'+(active?' selected':''))
   }
-  dialog.replaceChildren(...places.map(item=>entry(item,true)),el('hr'),label('Settings'),...settings.map(item=>entry(item,false)))
-  dialog.showModal()
+  const picker=selector(language==='sv'?'Svenska':'English',[['Svenska',language==='sv'],['English',language==='en']],i=>{
+    try{chooseLanguage(i?'en':'sv')}catch{
+      picker.querySelector('select').value=language==='sv'?'0':'1'
+      dialog.querySelector('.language-error')?.remove()
+      dialog.append(box('error language-error',tr('Language could not be saved. Allow site storage and try again.')))
+      return
+    }
+    const offset=dialog.scrollTop
+    render()
+    menu()
+    dialog.scrollTop=offset
+    dialog.querySelector('select').focus({preventScroll:true})
+  })
+  picker.querySelector('select').setAttribute('aria-label',tr('Language'))
+  dialog.setAttribute('aria-label',tr('Menu'))
+  dialog.replaceChildren(...places.map(item=>entry(item,true)),el('hr'),label(tr('Settings')),...settings.map(item=>entry(item,false)),
+    box('menu-row row language',flex(tr('Language')),picker))
+  if(!dialog.open)dialog.showModal()
 }
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
-export function header(title,actions=[],root=false,returnLabel='Back',leave=back){
+export function header(title,actions=[],root=false,returnLabel=tr('Back'),leave=back){
   const titleNode=el('h1','flex',title)
   titleNode.tabIndex=-1
-  return el('header','row'+(root?' root':''),!root&&button('‹ '+returnLabel,leave),titleNode,actions,root&&iconButton('burger','Menu',menu))
+  return el('header','row'+(root?' root':''),!root&&button('‹ '+tr(returnLabel),leave),titleNode,actions,root&&iconButton('burger',tr('Menu'),menu))
 }
 
 const palette=['#f3c653','#a9c78d','#f3a77a','#de96ac','#7ad6d2','#c5a8f5','#8fbff7']
@@ -305,7 +323,7 @@ export function portrait(s){
   return icon(name,'portrait')
 }
 export function plate(row,detail,slot,open,reason='',image=true){
-  const title=row.text
+  const title=mealName(row)
   let seed=17
   for(let i=0;i<row.id.length;i++)seed=(seed*31+row.id.charCodeAt(i))&0x7fffffff
   const node=button([image&&dishIcon(row),el('span','dish',title),detail&&small(detail),reason&&label(reason)],open,'plate slot'+slot)
@@ -373,5 +391,5 @@ export function swipe(node,perform,diagonal=false,hold=null){
   return node
 }
 export function ratingText(r){
-  return facts(duration(r.minutes),r.cuisine)
+  return facts(duration(r.minutes),cuisine(r.cuisine))
 }

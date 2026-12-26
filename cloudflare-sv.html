@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Äta? · Din egen Cloudflare-server</title>
+  <link rel="icon" href="art/icon.png">
+  <link rel="stylesheet" href="style.css?v=5">
+  <style>
+    main{max-width:610px;padding-block:24px 60px}
+    a{color:var(--tomato);font-weight:600;text-underline-offset:3px}
+    h2{margin-top:16px}
+    pre{background:var(--wash);padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:.92rem}
+    .download{align-self:start;padding:12px 18px;background:var(--tomato);color:white;border-radius:14px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="stack">
+    <a href="./">‹ Äta?</a>
+    <h1 class="question">Din egen Cloudflare-server</h1>
+    <p>Kör Dinnr med ditt eget Cloudflare-konto. Alla kan öppna sidan och välja middag på egen hand. Det krävs en inbjudan för att gå med i dina rum och skapa nya.</p>
+    <a class="download" href="https://ka2le.github.io/Food/food-cloudflare.zip" download>Ladda ned installationspaketet</a>
+    <small>Du behöver en dator med Node.js 24 och ett Cloudflare-konto. Paketet innehåller webbappen Äta?, en Worker som sköter synkningen och ett lokalt installationsverktyg.</small>
+    <h2>1. Publicera din kopia</h2>
+    <p>Packa upp filen. Öppna en terminal i mappen <strong>relay</strong>. Kontrollera namnet i <strong>wrangler.jsonc</strong>. Om du redan har en Worker som heter dinnr-private väljer du ett ledigt namn.</p>
+    <pre>npx wrangler@4.176.0 login
+npx wrangler@4.176.0 deploy</pre>
+    <p>Logga in i webbläsaren. Välj konto och skapa en underdomän på workers.dev om du blir ombedd att göra det. Spara HTTPS-adressen som visas.</p>
+    <h2>2. Skapa din privata aktiveringslänk</h2>
+    <p>Byt ut exempeladressen mot den du just sparade.</p>
+    <pre>node owner.mjs https://dinnr-private.example.workers.dev</pre>
+    <p>Visa inte terminalen för någon annan. Där ser du en kontrollsumma och en aktiveringslänk. Kör kommandot nedan och klistra bara in kontrollsumman när du blir ombedd att göra det.</p>
+    <pre>npx wrangler@4.176.0 secret put OWNER_DIGEST</pre>
+    <h2>3. Anslut en enhet</h2>
+    <p>I Android-appen går du till <strong>Dela och bjud in → Klistra in länk</strong>. Kontrollera servernamnet, granska länken och acceptera. I en webbläsare öppnar du aktiveringslänken direkt. Varje webbplats har en egen anteckningsbok i webbläsaren.</p>
+    <p>Behåll anslutningen på den här enheten. Välj <strong>Kopiera aktiveringslänk</strong> på en ansluten enhet för att lägga till en ny. Den första länken fungerar bara på en enhet.</p>
+    <h2>4. Bjud in vänner</h2>
+    <p>Använd kuvertet i Dinnr för att bjuda in andra till den pågående rundan eller ett nytt rum. Skicka rumslänken privat. Alla som får den kan gå med, skapa rum på ditt konto och bjuda in fler.</p>
+    <small>Rum och inbjudningar har inget slutdatum. Din Worker lagrar delade maträtter och röster. Behåll samma namn på din Worker och samma databas vid uppdateringar. Du behöver bara aktivera ägarkontot första gången.</small>
+  </main>
+</body>
+</html>

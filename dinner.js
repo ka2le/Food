@@ -1,3 +1,4 @@
+import {tr,englishOption,sectionName,searchTerms,foodLabel,originalLine} from './language.js'
 import {normalize as norm, family, ideas, items,sectionFor,includedInDinner} from './library.js'
 import {proteins,bases,categories,families} from './vocabulary.js'
 import cuisines from './data/cuisines.json' with {type:'json'}
@@ -52,9 +53,9 @@ export const filterSummary=choices=>distinct(choices.map(c=>c.name)).map(name=>{
   const picks=choices.filter(c=>c.name===name)
   const labels=name==='Cuisine'?distinct(picks.map(c=>cuisineRegion(c.id))).map(region=>{
     const members=picks.filter(c=>cuisineRegion(c.id)===region)
-    return members.length===1?members[0].label:region+' · '+members.length+' cuisines'
-  }):picks.map(c=>c.label)
-  return (name==='Cuisine'&&picks.length>1?'':name+' · ')+labels.join(', ')
+    return members.length===1?foodLabel(members[0].label):tr(region)+' · '+members.length+tr(' cuisines')
+  }):picks.map(c=>foodLabel(c.label))
+  return (name==='Cuisine'&&picks.length>1?'':tr(name)+' · ')+labels.join(', ')
 }).join('  /  ')
 
 export const efforts=['Any effort','Easy','Medium','Involved']
@@ -84,7 +85,7 @@ const productName=text=>{
   const name=text.trim().replace(amount,'')||text.trim()
   return aliases.get(norm(name))||name
 }
-const product=text=>norm(productName(text))
+const product=text=>norm(productName(originalLine(text)))
 const words=text=>norm(text).split(/[^\p{L}\p{N}]+/u)
 const contains=(text,term)=>(' '+words(product(text)).join(' ')+' ').includes(' '+words(product(term)).join(' ')+' ')
 const terms=categories.map((extra,i)=>new Set((Object.values([bases,proteins,{}][i]).join(' ')+' '+extra).split(' ')))
@@ -132,8 +133,8 @@ export function index(list,omitted=[]){
         Tags:names('Tags',(r.tags||'').split(/[,\n]/)),Complexity:[String(r.complexity||'')],
         Health:[String(r.health||'')],Time:[String(band(+r.minutes))],Rating:[String(score(r))],Effort:[String(difficulty(r))]
       }
-      const alternatives=variation(row)?.group.options.map(o=>o.label).join(' ')
-      meals.push({row,s,r,values,search:norm([row.text,s.text,r.ingredients,r.tags,cuisine,grouped,alternatives,...products].join(' '))})
+      const alternatives=variation(row)?.group.options.map(o=>o.label+' '+englishOption(o.label)).join(' ')
+      meals.push({row,s,r,values,search:norm([row.text,searchTerms(row),s.text,sectionName(s),r.ingredients,r.tags,cuisine,grouped,alternatives,...products].join(' '))})
     }
   }
   for(const name of ['Ingredients','Cuisine','Tags'])named[name]=new Map([...named[name]].sort(([a],[b])=>a&&b?a.localeCompare(b,'sv'):a?-1:1))
@@ -304,8 +305,8 @@ export function review(book,recipe){
   return lines(recipe.ingredients).map(text=>{
     const id=product(text)
     const groups=book.pantry.sections.filter(s=>s.items.some(row=>product(row.text)===id))
-    const exists=open.some(r=>norm(r.text)===norm(text))
-    const similar=open.filter(r=>contains(r.text,id)||contains(text,r.text))
+    const exists=open.some(r=>norm(originalLine(r.text))===norm(originalLine(text)))
+    const similar=open.filter(r=>product(r.text)===id||contains(r.text,id)||contains(text,r.text))
     const repeat=seen.has(id)
     seen.add(id)
     const hint=exists?'Already on the list':similar.length?'Also listed · '+similar.map(r=>r.text).join(', '):repeat?'Repeated ingredient':
@@ -328,7 +329,7 @@ function guided(m){
   return {...m,answers}
 }
 const fits=(m,{topic,selected})=>topic==='Health'?true:selected.some(value=>m.answers[topic].some(x=>norm(x)===norm(value))||
-  (['Ingredients','Base'].includes(topic)&&[m.row.text,...m.answers.Ingredients].some(v=>contains(v,value))))
+  (['Ingredients','Base'].includes(topic)&&[m.row.text,searchTerms(m.row),...m.answers.Ingredients].some(v=>contains(v,value))))
 export function guide(book,skipped,occasion,answers=[]){
   const familyOnly=dinnerSections(book).some(s=>family(s)&&!book.omitted.includes(s.id))
   const all=eligible(book).filter(m=>!skipped.has(m.row.id)&&!skipped.has(norm(m.row.text)))

@@ -1,3 +1,4 @@
+import {tr} from './language.js'
 import {items,roomMeals} from './library.js'
 import {defaults,upgradeRecipes,upgradeRestaurants,addDefaults,clearDefaults,defaultCounts,fillIllustrations} from './default-meals.js'
 import {ui,book,page,save,render,sectionTitle,row,box,button,action,small,label,fmt,flex} from './ui.js'
@@ -37,7 +38,7 @@ function apply(p,operation,data){
   const count=operation==='clear'?clearDefaults(book):addDefaults(book,data)
   ui.undoDefaults=count?{before,after:book.meals.sections}:null
   p.message=null;p.manual=null
-  const receipt=count?(operation==='clear'?'Cleared ':'Loaded ')+fmt(count,'default meal'):'All default meals are already here.'
+  const receipt=count?(operation==='clear'?tr('Cleared '):tr('Loaded '))+fmt(count,'default meal'):tr('All default meals are already here.')
   ui.undoPaste=null
   ui.removed=null
   ui.picks=null
@@ -63,13 +64,13 @@ async function load(p){
   try{
     const defaults=await recipes()
     if(page()===p)apply(p,'load',defaults)
-  }catch(e){p.defaultsError='Couldn’t load default recipes. '+e.message}
+  }catch(e){p.defaultsError=tr('Couldn’t load default recipes. ')+e.message}
   finally{p.busy=false;if(page()===p)render()}
 }
 function feedback(p){
   if(p.defaultsError)return box('error',p.defaultsError)
   if(!p.defaultsResult)return null
-  return row(flex(label(p.defaultsResult)),ui.undoDefaults?.after===book.meals.sections&&button('Undo',()=>undo(p)))
+  return row(flex(label(p.defaultsResult)),ui.undoDefaults?.after===book.meals.sections&&button(tr('Undo'),()=>undo(p)))
 }
 export function defaultRecipes(p){
   if(!catalog&&!p.requested){
@@ -80,13 +81,13 @@ export function defaultRecipes(p){
     })
   }
   const {total,missing,clear}=defaultCounts(book,catalog)
-  return box('panel stack',sectionTitle('recipe_book','Default recipes'),
-    total!=null&&label((total-missing)+' of '+total+' meals in your collection'),
-    clear>0&&small('Clearing removes '+fmt(clear,'unchanged default meal')+'. Your additions and edits stay.'),
-    missing>0&&small('Loading adds missing meals and keeps your changes.'),
-    missing===0&&!clear&&small('All of these meals are yours or have been edited.'),
-    p.busy?label('Loading…'):box('row wrap',
-      (missing>0||missing==null)&&action('Load defaults',()=>load(p)),
-      clear>0&&button('Clear defaults',()=>apply(p,'clear'))),
+  return box('panel stack',sectionTitle('recipe_book',tr('Default recipes')),
+    total!=null&&label((total-missing)+tr(' of ')+total+tr(' meals in your collection')),
+    clear>0&&small(tr('Clearing removes ')+fmt(clear,'unchanged default meal')+tr('. Your additions and edits stay.')),
+    missing>0&&small(tr('Loading adds missing meals and keeps your changes.')),
+    missing===0&&!clear&&small(tr('All of these meals are yours or have been edited.')),
+    p.busy?label(tr('Loading…')):box('row wrap',
+      (missing>0||missing==null)&&action(tr('Load defaults'),()=>load(p)),
+      clear>0&&button(tr('Clear defaults'),()=>apply(p,'clear'))),
     feedback(p))
 }

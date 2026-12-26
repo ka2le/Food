@@ -1,3 +1,4 @@
+import {tr,language,sectionName,mealName,ingredientLabel,foodLabel,detail} from './language.js'
 import {items,normalize,sectionFor,includedInDinner} from './library.js'
 import {activePicks,drawDinner,discardSuggestion,dinnerSections,dinnerIndex,matches,filterSummary,guide,questions,efforts,difficulty,duration,record} from './dinner.js'
 import {ui,book,page,save,render,go,back,el,box,flex,small,label,h,button,action,header,field,check,colored,portrait,icon,iconButton,dishIcon,mealImage,plate,swipe,ratingText,facts,notice,focus} from './ui.js'
@@ -8,7 +9,7 @@ import {boot} from './link.js'
 
 const open=item=>go('recipe',{item})
 const narrow=()=>go('filters',{dinner:true})
-const effort=r=>difficulty(r)?efforts[difficulty(r)]:''
+const effort=r=>difficulty(r)?tr(efforts[difficulty(r)]):''
 let appliedFilters=[]
 function draw(fillOnly=false){
   const before=book.draws
@@ -25,7 +26,7 @@ function shake(){
 }
 function replace(item){
   const next=discardSuggestion(book,ui.picks,item)
-  if(!next){notice('No other meals fit right now.');return}
+  if(!next){notice(tr('No other meals fit right now.'));return}
   ui.skipped.add(normalize(item.text));ui.skipped.add(item.id)
   if(++ui.replacements>=3)ui.canPick=true
   if(next.length===ui.picks.length)save(false)
@@ -45,18 +46,18 @@ function add(){
     const results=matches(meals,[],query)
     list.replaceChildren(...results.map(({row:item,s})=>{
       const added=present.has(normalize(item.text))
-      const b=button([dishIcon(item),flex(h(item.text),small(s.text)),added&&label('Added')],
+      const b=button([dishIcon(item),flex(h(mealName(item)),small(sectionName(s))),added&&label(tr('Added'))],
         ()=>addSuggestion(item),'row entry')
       b.disabled=added
       return colored(b,s)
     }))
-    if(!results.length)list.append(small('No matching meals.'))
+    if(!results.length)list.append(small(tr('No matching meals.')))
     window.scrollTo(0,0)
   }
-  const input=field('Search meals','',search)
+  const input=field(tr('Search meals'),'',search)
   search('')
   focus(input)
-  return [box('search-suggestions',header('Add suggestion'),input),list]
+  return [box('search-suggestions',header(tr('Add suggestion')),input),list]
 }
 function plateActions(node,pick,i){
   const discard=ui.picks.length>3?'remove':'replace'
@@ -66,11 +67,11 @@ function plateActions(node,pick,i){
     node.querySelector('.pin')?.remove()
     if(pick.pinned)node.append(icon('dinner_pin','pin'))
     const pin=pick.pinned?'unpin':'pin'
-    node.dataset.tip='Hold or press P to '+pin+'. Swipe or use arrow keys to '+discard+'.'
-    node.setAttribute('aria-description',(pick.pinned?'Pinned. ':'')+node.dataset.tip)
+    node.dataset.tip=tr('Hold or press P to ')+tr(pin)+tr('. Swipe or use arrow keys to ')+tr(discard)+'.'
+    node.setAttribute('aria-description',(pick.pinned?tr('Pinned. '):'')+node.dataset.tip)
   }
   function toggle(){
-    if(!pick.pinned&&ui.picks.filter(p=>p.pinned).length>=3)return notice('Unpin a meal first. You can pin up to three.')
+    if(!pick.pinned&&ui.picks.filter(p=>p.pinned).length>=3)return notice(tr('Unpin a meal first. You can pin up to three.'))
     pick.pinned=!pick.pinned
     update()
   }
@@ -181,15 +182,15 @@ function dinner(){
   const unchanged=appliedFilters.length===book.filters.length&&appliedFilters.every(previous=>
     book.filters.some(next=>next.name===previous.name&&next.id===previous.id))
   if(all.length)draw(unchanged)
-  const head=header('Suggestions',[
-    (book.draws.length>0||Object.keys(book.meals.history.shown).length>0)&&iconButton('history','Suggestion history',()=>go('recent')),
-    all.length>0&&iconButton('sieve','Suggestion filters',narrow),
-    people.some(s=>s.items.some(r=>!r.meta?.disabled))&&iconButton('add_suggestion','Add suggestion',()=>go('add'))],true)
-  if(!all.length)return [head,undoRemoval(),box('intro stack',icon('bowl','large'),el('h2','question','What do you like to eat?'),
-    'Enter a name or paste one meal per line.',people.length>0&&quick(people[0]),button('Browse sections',()=>go('meals')))]
+  const head=header(tr('Suggestions'),[
+    (book.draws.length>0||Object.keys(book.meals.history.shown).length>0)&&iconButton('history',tr('Suggestion history'),()=>go('recent')),
+    all.length>0&&iconButton('sieve',tr('Suggestion filters'),narrow),
+    people.some(s=>s.items.some(r=>!r.meta?.disabled))&&iconButton('add_suggestion',tr('Add suggestion'),()=>go('add'))],true)
+  if(!all.length)return [head,undoRemoval(),box('intro stack',icon('bowl','large'),el('h2','question',tr('What do you like to eat?')),
+    tr('Enter a name or paste one meal per line.'),people.length>0&&quick(people[0]),button(tr('Browse sections'),()=>go('meals')))]
   const sources=box('sources',box('people'+(people.length>6?' multi':' single'),people.map(s=>{
     const yes=!book.omitted.includes(s.id)
-    const b=colored(button([portrait(s),el('span','person-name',s.text||'Untitled section')],()=>{
+    const b=colored(button([portrait(s),el('span','person-name',sectionName(s))],()=>{
       book.omitted=yes?[...book.omitted,s.id]:book.omitted.filter(id=>id!==s.id)
       draw();save(false);render()
     },'person'),s)
@@ -203,15 +204,15 @@ function dinner(){
     ui.picks.map((pick,i)=>{
       const {row:item,reason}=pick
       const r=item.recipe||{},s=sectionFor(book.meals,item.id)
-      const details=facts(s?.text,duration(r.minutes),effort(r))
-      const flag=!matching.has(item.id)?pick.fallback?'No more matching':'Outside filters':wildcard&&reason==='Wildcard'?'':reason
-      const plateButton=plate(item,details,i%3,()=>open(item),flag)
-      return box('spot pos'+i+(item.text.length>40?' long':''),plateActions(plateButton,pick,i))
+      const details=facts(s&&sectionName(s),duration(r.minutes),effort(r))
+      const flag=!matching.has(item.id)?pick.fallback?tr('No more matching'):tr('Outside filters'):wildcard&&reason==='Wildcard'?'':reason
+      const plateButton=plate(item,details,i%3,()=>open(item),detail(flag))
+      return box('spot pos'+i+(mealName(item).length>40?' long':''),plateActions(plateButton,pick,i))
     })):
-    box('center stack',h(!people.length?'No sections included for dinner':all.every(r=>r.meta?.disabled)?'All meals are archived':people.every(s=>book.omitted.includes(s.id))?'Choose a person or section':'No meals fit yet'),
-      book.filters.length>0&&button('Clear filters',()=>{book.filters=[];draw();save(false);render()}),
-      book.omitted.length>0&&button('Select all',()=>{book.omitted=[];draw();save(false);render()}),
-      button('Browse meals',()=>go('meals')))
+    box('center stack',h(!people.length?tr('No sections included for dinner'):all.every(r=>r.meta?.disabled)?tr('All meals are archived'):people.every(s=>book.omitted.includes(s.id))?tr('Choose a person or section'):tr('No meals fit yet')),
+      book.filters.length>0&&button(tr('Clear filters'),()=>{book.filters=[];draw();save(false);render()}),
+      book.omitted.length>0&&button(tr('Select all'),()=>{book.omitted=[];draw();save(false);render()}),
+      button(tr('Browse meals'),()=>go('meals')))
   if(count)requestAnimationFrame(()=>{
     if(!table.isConnected)return
     layoutTable(table)
@@ -222,8 +223,8 @@ function dinner(){
     }
   })
   return [head,sources,table,box('dinner-actions bottom',box('row wrap',
-    !!count&&ui.canPick&&button([icon('cloche'),'Pick for me'],()=>go('pick',{step:1,answers:[],prompts:[]}), 'tab cloche')),
-    !!count&&button([icon('wok'),count>=3?'Shake':'Draw again'],shake,'tab wok'))]
+    !!count&&ui.canPick&&button([icon('cloche'),tr('Pick for me')],()=>go('pick',{step:1,answers:[],prompts:[]}), 'tab cloche')),
+    !!count&&button([icon('wok'),count>=3?tr('Shake'):tr('Draw again')],shake,'tab wok'))]
 }
 function recent(){
   let last
@@ -232,17 +233,17 @@ function recent(){
   const ids=new Set(book.draws.flatMap(batch=>batch.ids))
   const earlier=Object.entries(book.meals.history.shown).filter(([id])=>!ids.has(id)).sort((a,b)=>b[1]-a[1]).map(([id])=>id)
   const batches=[...book.draws,{ids:earlier}].map(batch=>({...batch,ids:batch.ids.filter(id=>map.has(id))})).filter(batch=>batch.ids.length)
-  return [header('History'),box('stack',!batches.length&&small('No previous suggestions here.'),batches.map(batch=>{
-    const date=new Date(batch.time),day=batch.time?date.toLocaleDateString(undefined,{dateStyle:'medium'}):'Earlier suggestions'
+  return [header(tr('History')),box('stack',!batches.length&&small(tr('No previous suggestions here.')),batches.map(batch=>{
+    const date=new Date(batch.time),day=batch.time?date.toLocaleDateString(language,{dateStyle:'medium'}):tr('Earlier suggestions')
     const title=day!==last&&h(day)
     last=day
-    return [title,batch.time&&label(date.toLocaleTimeString(undefined,{timeStyle:'short'})),
+    return [title,batch.time&&label(date.toLocaleTimeString(language,{timeStyle:'short'})),
       box('batch',batch.ids.map(id=>{
         const item=map.get(id)
         return colored(box('row history-suggestion',
-          button([dishIcon(item),flex(h(item.text),small(duration(item.recipe?.minutes)))],()=>open(item),'row entry flex'),
-          item.meta?.disabled?small('Archived'):!includedInDinner(book,sectionFor(book.meals,id))?small('Meals only'):present.has(normalize(item.text))?
-            label('Added'):button('Restore',()=>addSuggestion(item))),sectionFor(book.meals,id))
+          button([dishIcon(item),flex(h(mealName(item)),small(duration(item.recipe?.minutes)))],()=>open(item),'row entry flex'),
+          item.meta?.disabled?small(tr('Archived')):!includedInDinner(book,sectionFor(book.meals,id))?small(tr('Meals only')):present.has(normalize(item.text))?
+            label(tr('Added')):button(tr('Restore'),()=>addSuggestion(item))),sectionFor(book.meals,id))
       }))]
   }))]
 }
@@ -261,26 +262,26 @@ function pick(p){
     const item=p.result,r=item.recipe||{}
     const image=mealImage(item,'hero')
     if(image)image.onerror=()=>image.parentElement?.remove()
-    return [header('Pick for me'),el('h2','large-name center-title','We’re having'),
+    return [header(tr('Pick for me')),el('h2','large-name center-title',tr('We’re having')),
       box('stars decision',
-        image&&button(image,()=>open(item),'open-photo','Open '+item.text),
-        plate(item,facts(ratingText(r),effort(r),r.health&&'Health '+r.health+'/5'),0,()=>open(item),r.favourite?'Favourite':'',false)),
-      box('bottom',action('Open recipe',()=>open(item)))]
+        image&&button(image,()=>open(item),'open-photo',tr('Open ')+mealName(item)),
+        plate(item,facts(ratingText(r),effort(r),r.health&&tr('Health ')+r.health+'/5'),0,()=>open(item),r.favourite?tr('Favourite'):'',false)),
+      box('bottom',action(tr('Open recipe'),()=>open(item)))]
   }
   const leave=()=>{if(p.step===1)back();else{p.step--;top()}}
-  const head=header('Pick for me',label(p.step+' of 3'),false,'Back',leave)
+  const head=header(tr('Pick for me'),label(p.step+tr(' of 3')),false,tr('Back'),leave)
   const g=guide(book,ui.skipped,p.occasion,p.answers.slice(0,p.step-2))
   const begin=occasion=>{
     if(p.occasion!==occasion){p.answers=[];p.prompts=[]}
     p.occasion=occasion;p.step=2;top()
   }
-  if(p.step===1)return [head,box('stack',el('h2','question','What kind of night is it?'),
-    !g.regular.length&&small('No meals left in this selection.'),
+  if(p.step===1)return [head,box('stack',el('h2','question',tr('What kind of night is it?')),
+    !g.regular.length&&small(tr('No meals left in this selection.')),
     occasions.filter(([title])=>g.regular.length||title==='Exploration'&&g.all.length).map(([title,hint,art])=>
-      button([icon(art),flex(h(title),small(hint))],()=>begin(title),'row occasion'+(p.occasion===title?' selected':'')))),
-    box('bottom row',g.regular.length?button('Skip',()=>begin(null)):button('Return to Suggestions',back))]
-  if(!g.pool.length)return [head,box('stack',h('No meals in this selection have a health score of 4 or 5.'),
-    button('Choose another night',()=>{p.step=1;top()}),button('Return to Suggestions',back))]
+      button([icon(art),flex(h(tr(title)),small(tr(hint)))],()=>begin(title),'row occasion'+(p.occasion===title?' selected':'')))),
+    box('bottom row',g.regular.length?button(tr('Skip'),()=>begin(null)):button(tr('Return to Suggestions'),back))]
+  if(!g.pool.length)return [head,box('stack',h(tr('No meals in this selection have a health score of 4 or 5.')),
+    button(tr('Choose another night'),()=>{p.step=1;top()}),button(tr('Return to Suggestions'),back))]
   const i=p.step-2
   const prompt=p.prompts[i]??=g.prompt()
   const {topic,options}=prompt
@@ -297,11 +298,11 @@ function pick(p){
     }
     top()
   }
-  const next=action(i?'Pick for me':'Next',()=>advance(false))
+  const next=action(i?tr('Pick for me'):tr('Next'),()=>advance(false))
   next.hidden=!selected().length
-  return [head,box('stack',el('h2','question',questions[topic]),!single&&options.length>0&&small('Pick one or more.'),
+  return [head,box('stack',el('h2','question',tr(questions[topic])),!single&&options.length>0&&small(tr('Pick one or more.')),
     options.map(text=>{
-      const c=check(h(text),answer.selected.includes(text),on=>{
+      const c=check(h(topic==='Ingredients'?ingredientLabel(text):foodLabel(text)),answer.selected.includes(text),on=>{
         answer.selected=single?[text]:on?[...answer.selected,text]:answer.selected.filter(v=>v!==text)
         if(single)render();else next.hidden=!selected().length
       })
@@ -309,19 +310,19 @@ function pick(p){
       if(single)c.querySelector('input').type='radio'
       return c
     }),
-    (topic==='Ingredients'||!options.length)&&[field('Ingredient or keyword',answer.typed,v=>{answer.typed=v;next.hidden=!selected().length}),
-      small('I’ll look in meal names and ingredients.')]),
-    box('bottom row between',button('Skip',()=>advance(true)),next)]
+    (topic==='Ingredients'||!options.length)&&[field(tr('Ingredient or keyword'),answer.typed,v=>{answer.typed=v;next.hidden=!selected().length}),
+      small(tr('I’ll look in meal names and ingredients.'))]),
+    box('bottom row between',button(tr('Skip'),()=>advance(true)),next)]
 }
 
 // The same three alternating strokes, duration and impulse thresholds as DinnerShake.
 if(window.DeviceMotionEvent&&matchMedia('(pointer:coarse)').matches){
   const motion=window.DeviceMotionEvent,permission=motion.requestPermission
   let enabled=!permission,axes=[],last=0,cooldown=0
-  ui.motion=()=>check('Shake to draw',enabled&&book.motion!==false,async on=>{
+  ui.motion=()=>check(tr('Shake to draw'),enabled&&book.motion!==false,async on=>{
     if(on&&permission){
       try{enabled=await motion.requestPermission()==='granted'}catch{enabled=false}
-      if(!enabled)notice('Allow motion access in your browser to shake for dinner.',true)
+      if(!enabled)notice(tr('Allow motion access in your browser to shake for dinner.'),true)
     }
     book.motion=on&&enabled;save(false);render()
   })

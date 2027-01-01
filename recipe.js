@@ -1,3 +1,4 @@
+import {method} from './timers.js'
 import {tr,sectionName,mealName,option,recipeField,recipeEdit,detail,cuisine,illustration} from './language.js'
 import {artId,matchesArt} from './dish-art.js'
 import {illustrations,key,sectionFor,normalize,compress,archiveMeal} from './library.js'
@@ -205,7 +206,7 @@ function recipe(p){
     return node
   }
   const details=box('stack',
-    visible('steps')&&[sectionTitle('recipe_book',tr('Method')),editor('steps',tr('Write steps in order'),true,'transparent lines tear')],
+    visible('steps')&&method(p,editor('steps',tr('Write steps in order'),true,'transparent lines tear'),()=>item.recipe?.steps||''),
     visible('cuisine')&&[label(tr('Cuisine')),editor('cuisine',tr('Cuisine'))],
     visible('complexity')&&[row(flex(choiceTitle('complexity',tr('Complexity · 1–5'))),r.complexity&&iconButton('close',tr('Clear complexity'),()=>update({complexity:null}))),
       box('chips',[1,2,3,4,5].map(i=>chip(i,r.complexity===i,()=>update({complexity:i}))))],

@@ -471,3 +471,8 @@ body:has(main.dinner) #notice:not(:has(button)){pointer-events:none}
 .language-flag{width:27px;height:18px;border-radius:2px;box-shadow:0 0 0 2px #4f2f1d;overflow:hidden}
 html[lang=sv] .single .person-name{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 html[lang=sv] .meals header h1{font-size:clamp(1.05rem,5.6vw,1.6rem);overflow-wrap:normal;min-width:max-content}
+
+.recipe-method .method-line{display:block;width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font:inherit;color:var(--ink);border-radius:0;padding:6px 0;border-bottom:1px dashed var(--rule)}
+.recipe-method .step-start{background:var(--herb);color:white;padding:8px 14px;border-radius:22px;font-variant-numeric:tabular-nums}
+.recipe-method input{max-width:100%}
+.recipe-method .flex{min-width:0}

@@ -1,7 +1,7 @@
 import {tr} from './language.js'
 import {el,box,row,flex,small,button,field,notice,sectionTitle,focus} from './ui.js'
 
-const amount=String.raw`\d{1,7}(?:[.,]\d{1,3}|½)?|½`
+const amount=String.raw`\d{1,7}(?:[.,]\d{1,3}|\s*½)?|½`
 const phrase=new RegExp(String.raw`(?<![\p{L}\d.,:/\-–])(${amount}|en halv|half an?|half|halv|ett par|a couple of|one|en|an?)(?:\s*(?:[-–—]|to|till)\s*(${amount}))?\s*(hours?|hrs?|h|timm(?:e|ar|arna)|tim|minuter(?:na)?|minut(?:en)?|minutes?|mins?|sekunder(?:na)?|sekund(?:en)?|sek|seconds?|secs?|s)\b`,'giu')
 function quantity(text){
   if(/half|halv/.test(text))return .5
@@ -119,7 +119,6 @@ export function method(p,input,source){
     const parsed=canonical.map(line=>durations(line))
     if(p.editingMethod||!parsed.some(a=>a.length)){
       parts.push(input)
-      input.onblur=()=>{p.editingMethod=false;requestAnimationFrame(()=>{if(input.isConnected&&document.activeElement!==input)draw()})}
     }else{
       let offset=0
       lines.forEach((text,i)=>{
@@ -146,6 +145,13 @@ export function method(p,input,source){
     else if(target==='toggle')focus(add.isConnected?add:first||input)
     else if(target)focus([...root.querySelectorAll('[data-recipe-timer]')].find(n=>n.dataset.recipeTimer===target))
   }
+  // Keep the intended timer control mounted through Tab and pointer-up.
+  root.addEventListener('focusout',()=>requestAnimationFrame(()=>{
+    if(input.isConnected&&!root.contains(document.activeElement)){
+      p.editingMethod=false
+      draw()
+    }
+  }))
   draw()
   return root
 }
